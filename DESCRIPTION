@@ -1,0 +1,49 @@
+Package: rrQG
+Title: Random Regression Animal Models for Quantitative Genetics
+Version: 0.0.0.9000
+Authors@R:
+    person("Alexis", "Garretson", email = "alexis.garretson@genetics.utah.edu",
+           role = c("aut", "cre"))
+Description: Fits animal models with random regressions on age using
+    'MCMCglmm' (Hadfield 2010 <doi:10.18637/jss.v033.i02>): additive genetic
+    and permanent-environment values follow normalised Legendre polynomials
+    in age (Kirkpatrick et al. 1990 <doi:10.1093/genetics/124.4.979>),
+    optionally with separate curves and cross-sex genetic covariances for
+    each sex. Reports additive genetic variance, heritability and
+    repeatability as functions of age, genetic correlations across ages and
+    between sexes, and compares polynomial degrees with a DIC that
+    integrates out the random effects. Poisson traits can include an offset
+    (exposure), and Poisson and binary threshold traits are reported on the
+    observed scale with 'QGglmm' (de Villemereuil et al. 2016
+    <doi:10.1534/genetics.115.186536>). Also simulates pedigrees and
+    longitudinal phenotypes with known parameters.
+License: GPL (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    coda,
+    graphics,
+    grDevices,
+    MASS,
+    Matrix,
+    MCMCglmm (>= 2.34),
+    methods,
+    parallel,
+    stats,
+    utils,
+    withr
+Suggests:
+    ape,
+    callr,
+    cli,
+    generics,
+    knitr,
+    QGglmm,
+    rmarkdown,
+    tibble,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2
