@@ -154,7 +154,7 @@ base
 #> Animal model for `y` (Poisson, log link), fitted with MCMCglmm
 #>   Records: 900 on 300 individuals
 #>   Age `age` in the fixed effects only: linear curve; one genetic and one permanent-environment value per individual
-#>   Offset: log(`exposure`)
+#>   Offset: log(`exposure`), exposures 1.02 to 9.98
 #>   Variance components: animal, permanent, units
 #>   Posterior draws kept: 200
 rrQG(base)
