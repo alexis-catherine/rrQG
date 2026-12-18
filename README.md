@@ -1,5 +1,9 @@
 # rrQG
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/alexis-catherine/rrQG/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/alexis-catherine/rrQG/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 Random regression animal models in MCMCglmm, and the quantitative genetic
 summaries that come out of them, for traits that are not compositions (see
 compQG for those).
