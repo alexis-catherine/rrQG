@@ -4,27 +4,71 @@
 \alias{rr_diagnostics}
 \title{Convergence diagnostics of a fit}
 \usage{
-rr_diagnostics(fit, ess_min = 400, autocorr_max = 0.1)
+rr_diagnostics(
+  fit,
+  ess_min = 400,
+  autocorr_max = 0.1,
+  lags = c(1, 5, 10, 50),
+  heidel_eps = 0.1,
+  heidel_pvalue = 0.05
+)
 }
 \arguments{
-\item{fit}{An \code{rr_animal} fit.}
+\item{fit}{An \code{rr_animal} fit, or the \code{pooled} fit from \code{\link[=rr_gelman]{rr_gelman()}}.}
 
 \item{ess_min}{Effective sample sizes below this are flagged.}
 
 \item{autocorr_max}{Lag-1 autocorrelations (between kept draws) above
 this are flagged.}
+
+\item{lags}{Lags, in kept draws, at which autocorrelations are reported
+in \code{autocorr}. Lags as long as the chain are dropped. Lag 1 is always
+included because the flags use it.}
+
+\item{heidel_eps, heidel_pvalue}{Passed to \code{coda::heidel.diag()} as \code{eps}
+(the target ratio of the half-width to the mean) and \code{pvalue} (the
+level of the stationarity test).}
 }
 \value{
-An object of class \code{rr_diagnostics}: a list with \code{table} (one row
-per parameter: \code{part} (\code{"VCV"} or \code{"Sol"}), \code{parameter}, \code{ess},
-\code{autocorr}, \code{flag}) and \code{verdict}.
+An object of class \code{rr_diagnostics}: a list with
+\itemize{
+\item \code{table}: one row per parameter with \code{part} (\code{"VCV"} or \code{"Sol"}),
+\code{parameter}, \code{ess}, \code{autocorr} (lag 1), \code{stationarity} and
+\code{halfwidth_test} (\code{"passed"}, \code{"failed"} or \code{"not run"}; a
+parameter fails if it fails in any chain) and \code{flag};
+\item \code{autocorr}: \code{part}, \code{parameter} and one column per lag (\code{lag_1},
+\code{lag_5}, ...);
+\item \code{heidel}: the Heidelberger-Welch tests, with \code{part}, \code{parameter},
+\code{chain} (pooled fits only), \code{stationarity}, \code{start_draw} (first kept
+draw of the stationary part), \code{p_value}, \code{halfwidth_test}, \code{mean}
+and \code{halfwidth};
+\item \code{verdict}: the summary lines that are printed first.
+}
+
+A parameter is flagged when its ESS is low, its lag-1 autocorrelation
+is high or it fails the stationarity test. Half-width failures are
+reported but not flagged.
 }
 \description{
-Effective sample size and autocorrelation between successive kept draws
-for every variance parameter and fixed effect of the model, with a short
-verdict. Run longer chains (larger \code{nitt}, \code{burnin} and \code{thin}) when any
-are flagged. With an offset, also checks that its coefficient stayed at
-1.
+Effective sample size, autocorrelation between kept draws
+(\code{coda::autocorr.diag()}) and the Heidelberger-Welch test
+(\code{coda::heidel.diag()}) for every variance parameter and fixed effect
+of the model, with a short verdict. Run longer chains (larger \code{nitt},
+\code{burnin} and \code{thin}) when any are flagged. With an offset, also checks
+that its coefficient stayed at 1.
+}
+\details{
+The Heidelberger-Welch test has two parts. The stationarity test asks
+whether the chain still drifts at its start; a failure means the
+burn-in was too short. The half-width test asks whether the chain is
+long enough to estimate the posterior mean to within \code{heidel_eps} of
+its size; it can fail for parameters whose mean is close to 0 even when
+the chain mixes well, so read those failures alongside the ESS.
+
+A pooled fit from \code{\link[=rr_gelman]{rr_gelman()}} is split back into its chains first:
+effective sample sizes are summed over chains, autocorrelations are
+averaged over chains, and the Heidelberger-Welch tests are run on each
+chain.
 }
 \examples{
 set.seed(1)
@@ -32,5 +76,12 @@ ped <- simulate_pedigree(n_gen = 2, n_per_gen = 100, n_sires = 10)
 dat <- simulate_rr(ped, n_records = 3, ages = 1:4)
 fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
                      repeated = TRUE, nitt = 2000, burnin = 500, thin = 5)
-rr_diagnostics(fit)
+d <- rr_diagnostics(fit)
+d
+d$heidel
+}
+\references{
+Heidelberger P, Welch PD (1983). Simulation run length control in the
+presence of an initial transient. Operations Research 31:1109-1144.
+\doi{10.1287/opre.31.6.1109}
 }

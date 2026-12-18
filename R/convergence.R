@@ -1,21 +1,58 @@
-# Convergence checks: effective sample sizes and autocorrelation of one
-# chain, and the Gelman-Rubin statistic across several.
+# Convergence checks: effective sample sizes, autocorrelation and the
+# Heidelberger-Welch test within chains, and the Gelman-Rubin statistic
+# across several.
 
 #' Convergence diagnostics of a fit
 #'
-#' Effective sample size and autocorrelation between successive kept draws
-#' for every variance parameter and fixed effect of the model, with a short
-#' verdict. Run longer chains (larger `nitt`, `burnin` and `thin`) when any
-#' are flagged. With an offset, also checks that its coefficient stayed at
-#' 1.
+#' Effective sample size, autocorrelation between kept draws
+#' (`coda::autocorr.diag()`) and the Heidelberger-Welch test
+#' (`coda::heidel.diag()`) for every variance parameter and fixed effect
+#' of the model, with a short verdict. Run longer chains (larger `nitt`,
+#' `burnin` and `thin`) when any are flagged. With an offset, also checks
+#' that its coefficient stayed at 1.
 #'
-#' @param fit An `rr_animal` fit.
+#' The Heidelberger-Welch test has two parts. The stationarity test asks
+#' whether the chain still drifts at its start; a failure means the
+#' burn-in was too short. The half-width test asks whether the chain is
+#' long enough to estimate the posterior mean to within `heidel_eps` of
+#' its size; it can fail for parameters whose mean is close to 0 even when
+#' the chain mixes well, so read those failures alongside the ESS.
+#'
+#' A pooled fit from [rr_gelman()] is split back into its chains first:
+#' effective sample sizes are summed over chains, autocorrelations are
+#' averaged over chains, and the Heidelberger-Welch tests are run on each
+#' chain.
+#'
+#' @param fit An `rr_animal` fit, or the `pooled` fit from [rr_gelman()].
 #' @param ess_min Effective sample sizes below this are flagged.
 #' @param autocorr_max Lag-1 autocorrelations (between kept draws) above
 #'   this are flagged.
-#' @return An object of class `rr_diagnostics`: a list with `table` (one row
-#'   per parameter: `part` (`"VCV"` or `"Sol"`), `parameter`, `ess`,
-#'   `autocorr`, `flag`) and `verdict`.
+#' @param lags Lags, in kept draws, at which autocorrelations are reported
+#'   in `autocorr`. Lags as long as the chain are dropped. Lag 1 is always
+#'   included because the flags use it.
+#' @param heidel_eps,heidel_pvalue Passed to `coda::heidel.diag()` as `eps`
+#'   (the target ratio of the half-width to the mean) and `pvalue` (the
+#'   level of the stationarity test).
+#' @return An object of class `rr_diagnostics`: a list with
+#'   * `table`: one row per parameter with `part` (`"VCV"` or `"Sol"`),
+#'     `parameter`, `ess`, `autocorr` (lag 1), `stationarity` and
+#'     `halfwidth_test` (`"passed"`, `"failed"` or `"not run"`; a
+#'     parameter fails if it fails in any chain) and `flag`;
+#'   * `autocorr`: `part`, `parameter` and one column per lag (`lag_1`,
+#'     `lag_5`, ...);
+#'   * `heidel`: the Heidelberger-Welch tests, with `part`, `parameter`,
+#'     `chain` (pooled fits only), `stationarity`, `start_draw` (first kept
+#'     draw of the stationary part), `p_value`, `halfwidth_test`, `mean`
+#'     and `halfwidth`;
+#'   * `verdict`: the summary lines that are printed first.
+#'
+#'   A parameter is flagged when its ESS is low, its lag-1 autocorrelation
+#'   is high or it fails the stationarity test. Half-width failures are
+#'   reported but not flagged.
+#' @references
+#' Heidelberger P, Welch PD (1983). Simulation run length control in the
+#' presence of an initial transient. Operations Research 31:1109-1144.
+#' \doi{10.1287/opre.31.6.1109}
 #' @export
 #' @examples
 #' set.seed(1)
@@ -23,68 +60,184 @@
 #' dat <- simulate_rr(ped, n_records = 3, ages = 1:4)
 #' fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
 #'                      repeated = TRUE, nitt = 2000, burnin = 500, thin = 5)
-#' rr_diagnostics(fit)
-rr_diagnostics <- function(fit, ess_min = 400, autocorr_max = 0.1) {
+#' d <- rr_diagnostics(fit)
+#' d
+#' d$heidel
+rr_diagnostics <- function(fit, ess_min = 400, autocorr_max = 0.1,
+                           lags = c(1, 5, 10, 50), heidel_eps = 0.1,
+                           heidel_pvalue = 0.05) {
   check_fit(fit)
-  rows <- list()
-  for (part in c("VCV", "Sol")) {
-    draws <- as.matrix(fit$model[[part]])
-    if (part == "Sol") draws <- draws[, fit$fixed_columns, drop = FALSE]
-    # Fixed parameters (the threshold residual, the offset) do not mix.
-    moving <- apply(draws, 2, stats::sd) > 1e-3 * abs(colMeans(draws)) &
-      !grepl("log_exposure", colnames(draws))
-    draws <- draws[, moving, drop = FALSE]
-    autocorr <- apply(draws, 2, function(x) stats::acf(x, lag.max = 1,
-                                                        plot = FALSE)$acf[2])
-    rows[[part]] <- data.frame(
-      part = part, parameter = colnames(draws),
-      ess = unname(coda::effectiveSize(coda::mcmc(draws))),
-      autocorr = unname(autocorr), stringsAsFactors = FALSE)
-  }
-  table <- do.call(rbind, rows)
-  rownames(table) <- NULL
-  table$flag <- table$ess < ess_min | abs(table$autocorr) > autocorr_max
+  chains <- list(VCV = checked_chains(fit, "VCV"),
+                 Sol = checked_chains(fit, "Sol"))
+  autocorr <- autocorr_by_lag(chains, lags)
+  heidel <- heidel_tests(chains, eps = heidel_eps, pvalue = heidel_pvalue)
 
-  notes <- character()
-  if (any(table$flag)) {
-    notes <- c(notes, paste0(sum(table$flag), " of ", nrow(table),
-                             " parameters have ESS below ", ess_min,
-                             " or autocorrelation above ", autocorr_max,
-                             "; run a longer chain."))
-  } else {
-    notes <- c(notes, paste0("All ", nrow(table), " parameters have ESS of ",
-                             "at least ", ess_min, " and autocorrelation ",
-                             "below ", autocorr_max, "."))
-  }
-  if (!is.null(fit$offset)) {
-    coefficients <- as.matrix(fit$model$Sol)[, grepl("log_exposure",
-                                                     fit$fixed_columns),
-                                             drop = FALSE]
-    poisson <- fit$family[match(sub("^trait", "",
-                                    sub(":log_exposure$", "",
-                                        colnames(coefficients))),
-                                fit$traits)]
-    target <- ifelse(is.na(poisson) | poisson == "poisson", 1, 0)
-    drift <- max(abs(sweep(coefficients, 2, target)))
-    notes <- c(notes, paste0("Offset coefficient within ",
-                             signif(drift, 2), " of its fixed value."))
-  }
-  out <- list(table = table, verdict = notes, ess_min = ess_min,
-              autocorr_max = autocorr_max)
+  table <- autocorr[, c("part", "parameter"), drop = FALSE]
+  table$ess <- unname(unlist(lapply(chains, coda::effectiveSize)))
+  table$autocorr <- autocorr$lag_1
+  table$stationarity <- worst_result(heidel, table, "stationarity")
+  table$halfwidth_test <- worst_result(heidel, table, "halfwidth_test")
+  table$flag <- table$ess < ess_min | abs(table$autocorr) > autocorr_max |
+    table$stationarity == "failed"
+
+  notes <- c(mixing_note(table, ess_min, autocorr_max),
+             heidel_note(table))
+  if (!is.null(fit$offset)) notes <- c(notes, offset_note(fit))
+  out <- list(table = table, autocorr = autocorr, heidel = heidel,
+              verdict = notes, ess_min = ess_min,
+              autocorr_max = autocorr_max,
+              n_chains = chain_count(fit))
   class(out) <- "rr_diagnostics"
   out
 }
 
+# The draws of one part of the model ("VCV" or "Sol") that are worth
+# checking, as an mcmc.list with one element per chain.
+checked_chains <- function(fit, part) {
+  draws <- as.matrix(fit$model[[part]])
+  if (part == "Sol") draws <- draws[, fit$fixed_columns, drop = FALSE]
+  # Fixed parameters (the threshold residual, the offset) do not mix.
+  # An unstructured covariance appears twice in VCV (a:b and b:a): keep
+  # the first copy. Rounding hides floating-point noise between copies.
+  keep <- apply(draws, 2, stats::sd) > 1e-3 * abs(colMeans(draws)) &
+    !grepl("log_exposure", colnames(draws)) &
+    !duplicated(t(signif(draws, 10)))
+  draws <- draws[, keep, drop = FALSE]
+  # rr_gelman() stacks equally long chains in its pooled fit.
+  n_chains <- chain_count(fit)
+  chain <- rep(seq_len(n_chains), each = nrow(draws) / n_chains)
+  coda::mcmc.list(lapply(seq_len(n_chains), function(k) {
+    coda::mcmc(draws[chain == k, , drop = FALSE])
+  }))
+}
+
+# Number of chains in a fit: more than 1 only for rr_gelman()'s pooled fit.
+chain_count <- function(fit) {
+  if (is.null(fit$chains)) 1 else fit$chains
+}
+
+# Autocorrelations at the chosen lags, one row per parameter, averaged
+# over chains by coda::autocorr.diag().
+autocorr_by_lag <- function(chains, lags) {
+  n_per_chain <- coda::niter(chains$VCV)
+  lags <- sort(unique(c(1, lags)))
+  lags <- lags[lags >= 1 & lags < n_per_chain]
+  rows <- list()
+  for (part in names(chains)) {
+    ac <- coda::autocorr.diag(chains[[part]], lags = lags)
+    table <- data.frame(part = part, parameter = colnames(ac),
+                        stringsAsFactors = FALSE)
+    for (i in seq_along(lags)) {
+      table[[paste0("lag_", lags[i])]] <- unname(ac[i, ])
+    }
+    rows[[part]] <- table
+  }
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# Heidelberger-Welch tests, one row per parameter and chain.
+heidel_tests <- function(chains, eps, pvalue) {
+  rows <- list()
+  for (part in names(chains)) {
+    for (k in seq_along(chains[[part]])) {
+      h <- coda::heidel.diag(chains[[part]][[k]], eps = eps, pvalue = pvalue)
+      rows[[length(rows) + 1]] <- data.frame(
+        part = part, parameter = rownames(h), chain = k,
+        stationarity = ifelse(h[, "stest"] %in% 1, "passed", "failed"),
+        start_draw = unname(h[, "start"]),
+        p_value = unname(h[, "pvalue"]),
+        # The half-width test is only run on chains that pass the
+        # stationarity test.
+        halfwidth_test = ifelse(is.na(h[, "htest"]), "not run",
+                                ifelse(h[, "htest"] %in% 1, "passed",
+                                       "failed")),
+        mean = unname(h[, "mean"]),
+        halfwidth = unname(h[, "halfwidth"]),
+        stringsAsFactors = FALSE)
+    }
+  }
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  if (length(unique(out$chain)) == 1) out$chain <- NULL
+  out
+}
+
+# For each parameter of `table`, the worst result of one Heidelberger-Welch
+# test over chains: "failed" if any chain failed, then "not run", then
+# "passed".
+worst_result <- function(heidel, table, column) {
+  result <- character(nrow(table))
+  for (i in seq_len(nrow(table))) {
+    rows <- heidel$part == table$part[i] &
+      heidel$parameter == table$parameter[i]
+    values <- heidel[[column]][rows]
+    result[i] <- if (any(values == "failed")) "failed" else
+      if (any(values == "not run")) "not run" else "passed"
+  }
+  result
+}
+
+# Verdict line on effective sample size and autocorrelation.
+mixing_note <- function(table, ess_min, autocorr_max) {
+  poor <- table$ess < ess_min | abs(table$autocorr) > autocorr_max
+  if (any(poor)) {
+    paste0(sum(poor), " of ", nrow(table), " parameters have ESS below ",
+           ess_min, " or autocorrelation above ", autocorr_max,
+           "; run a longer chain.")
+  } else {
+    paste0("All ", nrow(table), " parameters have ESS of at least ",
+           ess_min, " and autocorrelation below ", autocorr_max, ".")
+  }
+}
+
+# Verdict line on the Heidelberger-Welch tests.
+heidel_note <- function(table) {
+  not_stationary <- sum(table$stationarity == "failed")
+  too_short <- sum(table$halfwidth_test == "failed")
+  if (not_stationary == 0 && too_short == 0) {
+    return(paste0("Heidelberger-Welch: all ", nrow(table),
+                  " parameters pass the stationarity and half-width tests."))
+  }
+  paste0("Heidelberger-Welch: ", not_stationary, " of ", nrow(table),
+         " parameters fail the stationarity test (lengthen the burn-in) ",
+         "and ", too_short, " the half-width test (run longer; harmless ",
+         "for a mean near 0 if its ESS is fine).")
+}
+
+# Verdict line on how far the offset coefficient moved from its fixed
+# value (1 for Poisson traits, 0 for the others).
+offset_note <- function(fit) {
+  coefficients <- as.matrix(fit$model$Sol)[, grepl("log_exposure",
+                                                   fit$fixed_columns),
+                                           drop = FALSE]
+  poisson <- fit$family[match(sub("^trait", "",
+                                  sub(":log_exposure$", "",
+                                      colnames(coefficients))),
+                              fit$traits)]
+  target <- ifelse(is.na(poisson) | poisson == "poisson", 1, 0)
+  drift <- max(abs(sweep(coefficients, 2, target)))
+  paste0("Offset coefficient within ", signif(drift, 2),
+         " of its fixed value.")
+}
+
 #' @export
 print.rr_diagnostics <- function(x, digits = 3, ...) {
+  if (isTRUE(x$n_chains > 1)) {
+    cat("Diagnostics within each of ", x$n_chains, " chains\n", sep = "")
+  }
   for (line in x$verdict) cat(line, "\n", sep = "")
   flagged <- x$table[x$table$flag, , drop = FALSE]
   if (nrow(flagged)) {
     cat("\nFlagged parameters\n")
-    flagged <- flagged[order(flagged$ess), c("part", "parameter", "ess",
-                                             "autocorr")]
+    flagged <- flagged[order(flagged$ess),
+                       c("part", "parameter", "ess", "autocorr",
+                         "stationarity", "halfwidth_test")]
     print.data.frame(flagged, digits = digits, row.names = FALSE)
   }
+  cat("\nAll autocorrelations are in $autocorr and all Heidelberger-Welch",
+      "tests in $heidel.\n")
   invisible(x)
 }
 

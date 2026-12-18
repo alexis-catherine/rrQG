@@ -1,0 +1,173 @@
+---
+title: "Get started with rrQG"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with rrQG}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- This file is generated from rrQG.Rmd.orig by
+     dev/precompute_vignettes.R. Edit the .orig file, not this one. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5)
+```
+
+rrQG fits animal models in which genetic and permanent-environment values
+change with age, and reports what these models are usually fitted for:
+additive genetic variance, heritability and repeatability at each age, and
+genetic correlations between ages, sexes and traits. Models are fitted
+with MCMCglmm. Poisson and binary traits are reported on the latent scale
+and on the observed scale (with QGglmm), and Poisson traits can have an
+offset.
+
+This page runs one model from start to finish. The other articles take
+each step further. The chains here are far too short for real results;
+they keep the page quick to build.
+
+```{r}
+library(rrQG)
+```
+
+## The model
+
+For a record of individual $i$ at age $t$,
+
+$$\eta_{it} = \mu(t) + \sum_{k=0}^{K} \phi_k(t)\, a_{ik} +
+\sum_{k=0}^{K'} \phi_k(t)\, p_{ik} + e_{it},$$
+
+where $\phi_k$ are normalised Legendre polynomials of age rescaled to
+$[-1, 1]$, $a_{ik}$ are genetic coefficients with covariance matrix
+$K_A$ (correlated between relatives through the pedigree), $p_{ik}$ are
+permanent-environment coefficients with covariance $K_{PE}$, and $\mu(t)$
+is a fixed mean curve. For a Gaussian trait $\eta$ is the trait; for a
+Poisson trait it is the log of the expected count; for a binary trait it
+is the probit-scale liability. The genetic variance at age $t$ is
+$V_A(t) = \phi(t)' K_A \phi(t)$, and the same form gives covariances
+between ages, sexes and traits. `vignette("random-regression")` works
+through what this means without fitting anything.
+
+## Simulated data
+
+Counts recorded at ages 1 to 6, three records per individual, for two
+sexes with their own genetic intercepts and slopes and a cross-sex genetic
+covariance. Each record has its own exposure (observation time), and
+records share samples that add variance.
+
+```{r data}
+set.seed(1)
+ped <- simulate_pedigree(n_gen = 3, n_per_gen = 200, n_sires = 20)
+# Genetic coefficients in the order F intercept, M intercept, F slope,
+# M slope.
+VA <- matrix(c(0.30, 0.15, 0.03, 0.00,
+               0.15, 0.20, 0.00, 0.02,
+               0.03, 0.00, 0.08, 0.03,
+               0.00, 0.02, 0.03, 0.05), 4)
+dat <- simulate_rr(ped, n_records = 3, ages = 1:6, VA = VA,
+                   VPE = diag(c(0.15, 0.03)), VR = c(0.2, 0.3),
+                   mean = c(0, 0.2), family = "poisson",
+                   exposure = c(1, 10), groups = c("F", "M"),
+                   random = c(sample_id = 0.05))
+names(dat)[names(dat) == "group"] <- "sex"
+head(dat)
+```
+
+## Fitting
+
+```{r fit}
+fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, family = "poisson",
+                     offset = "exposure", age = "age", by = "sex",
+                     repeated = TRUE, random = "sample_id",
+                     nitt = 6000, burnin = 1000, thin = 5)
+fit
+```
+
+`age = "age"` makes the genetic and permanent-environment values linear
+functions of age (`age_order = 1`, the default). `by = "sex"` gives each
+sex its own curves and residual variance and estimates the genetic
+covariance between the sexes. `repeated = TRUE` adds the
+permanent-environment curve, and `random` adds `sample_id` as an extra
+variance. `offset` takes each record's exposure; MCMCglmm ignores
+`offset()` in a formula, so rrQG fixes the coefficient of log exposure at
+1 through the prior instead (`vignette("counts-offsets")`).
+
+The MCMCglmm model behind it:
+
+```{r formulas}
+print(fit$model$Fixed$formula, showEnv = FALSE)
+print(fit$model$Random$formula, showEnv = FALSE)
+print(fit$model$Residual$formula, showEnv = FALSE)
+```
+
+`L1` is the first Legendre polynomial of rescaled age, used in the fixed
+and the random parts alike. `vignette("from-mcmcglmm")` maps a hand-written
+MCMCglmm call onto these arguments.
+
+## Results
+
+```{r results}
+s <- rrQG(fit)
+s
+```
+
+On the latent (log) scale, `h2` is $V_A(t) / V_P(t)$ and `rep` is
+$(V_A(t) + V_{PE}(t)) / V_P(t)$, where $V_P(t)$ is the sum of the
+variance components at age $t$. The observed-scale rows are the same
+quantities for the counts themselves, at the median exposure, computed
+with QGglmm. `vignette("latent-observed")` covers the choices behind
+them, and `vignette("reading-output")` goes through the rest of the
+printout.
+
+```{r plot, fig.height = 6}
+plot(s, stats = c("VA", "h2", "rep", "h2_obs", "rep_obs", "rG_groups"),
+     colours = c(F = "#C2185B", M = "#1976D2"))
+```
+
+The numbers along the top of each panel are the individuals with records
+at each age.
+
+## Before trusting the numbers
+
+A real analysis needs a longer chain, a check that it converged, a choice
+of polynomial degree, and a look at how much the prior contributes:
+
+```{r checks, eval = FALSE}
+fit <- fit_rr_animal(..., nitt = 103000, burnin = 3000, thin = 100)
+rr_diagnostics(fit)                       # ESS, autocorrelation, stationarity
+rr_gelman(fit, chains = 4, cores = 4)     # chains from dispersed starts
+rr_age_models(fit, orders = 0:2, permanent_orders = 0:2)
+rr_prior_check(fit)                       # prior next to posterior
+rr_ppc(fit)                               # does the model reproduce the data
+```
+
+`vignette("age-degree")` and `vignette("priors-convergence")` show these
+on worked examples.
+
+## Further reading
+
+`vignette("random-regression")` explains Legendre polynomials, age
+scaling and $V_A(t)$ without fitting anything, and
+`vignette("reading-output")` goes through the output, the posterior
+draws and the plots. For particular models, see `vignette("age-degree")`
+on choosing the degrees, `vignette("by-sex")` on sex-specific curves,
+`vignette("counts-offsets")` on Poisson traits and exposures,
+`vignette("latent-observed")` on observed-scale summaries and binary
+traits, `vignette("several-traits")` on joint models, and
+`vignette("from-mcmcglmm")` on translating an existing script.
+`vignette("priors-convergence")` and `vignette("troubleshooting")` cover
+the checks and the messages.
+
+## References
+
+de Villemereuil P, Schielzeth H, Nakagawa S, Morrissey M (2016). General
+methods for evolutionary quantitative genetic inference from generalized
+mixed models. Genetics 204:1281-1294.
+
+Hadfield JD (2010). MCMC methods for multi-response generalized linear
+mixed models: the MCMCglmm R package. Journal of Statistical Software
+33(2):1-22.
+
+Kirkpatrick M, Lofsvold D, Bulmer M (1990). Analysis of the inheritance,
+selection and evolution of growth trajectories. Genetics 124:979-993.

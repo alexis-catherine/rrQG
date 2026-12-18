@@ -1,0 +1,194 @@
+---
+title: "Reading the output"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reading the output}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- This file is generated from reading-output.Rmd.orig by
+     dev/precompute_vignettes.R. Edit the .orig file, not this one. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5)
+```
+
+This article goes through what `rrQG()` prints and returns, the
+posterior draws behind it, the coefficient matrices, and the plots. The
+example is a Gaussian trait (body mass, say) measured three times per
+individual between ages 1 and 6, with separate curves for each sex.
+
+```{r setup}
+library(rrQG)
+set.seed(3)
+ped <- simulate_pedigree(n_gen = 3, n_per_gen = 200, n_sires = 20)
+VA <- matrix(c(0.40, 0.25, 0.05, 0.02,
+               0.25, 0.30, 0.02, 0.04,
+               0.05, 0.02, 0.10, 0.04,
+               0.02, 0.04, 0.04, 0.08), 4)
+dat <- simulate_rr(ped, n_records = 3, ages = 1:6, VA = VA,
+                   VPE = diag(c(0.2, 0.05)), VR = c(0.3, 0.4),
+                   mean = c(10, 11), groups = c("F", "M"))
+names(dat)[names(dat) == "group"] <- "sex"
+fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
+                     by = "sex", repeated = TRUE,
+                     nitt = 6000, burnin = 1000, thin = 5)
+```
+
+## The fit object
+
+Printing the fit gives the model in one paragraph:
+
+```{r print-fit}
+fit
+```
+
+`summary(fit)` is MCMCglmm's own summary of the same model: DIC,
+posterior means and intervals for every variance component and fixed
+effect. Its variance components are elements of $K_A$, $K_{PE}$ and the
+residual, named by MCMCglmm (`sexM:L1:sexF.animal` is the genetic
+covariance between the male slope and the female intercept, for
+example), and each covariance appears twice. These are rarely the
+quantities to report; they are useful for checking the chain and
+comparing with other software.
+
+```{r summary-fit}
+summary(fit)
+```
+
+## The summary table
+
+```{r summary}
+s <- rrQG(fit)
+s
+```
+
+The header states what the numbers condition on: which latent mean was
+used, which variances are in $V_P$, and, for fits with an offset, the
+exposure. For a Gaussian trait the latent scale is the trait scale, and
+there are no observed-scale rows. Each estimate is the posterior median
+with a 95% highest posterior density interval; `estimate = "mode"` and
+`prob = 0.9` change both.
+
+`n` is the number of individuals with a record at that age and sex. It
+is the first thing to look at when a curve does something odd at one
+end.
+
+The correlation matrices are the genetic correlations between ages
+within each sex. Under degree 1 they fall smoothly as ages move apart
+(`vignette("random-regression")`). The last block is the genetic
+correlation between the sexes at each age, the quantity behind questions
+about sex-specific selection; `vignette("by-sex")` discusses it.
+
+`ages` sets where the curves are evaluated. Any ages inside the observed
+range are allowed, not only those in the data; `n` is 0 at ages with no
+records:
+
+```{r ages}
+rrQG(fit, ages = c(1, 3.5, 6))
+```
+
+## The data frame
+
+The printout shows a selection. `as.data.frame()` has every statistic,
+one row each:
+
+```{r df}
+d <- as.data.frame(s)
+names(d)
+unique(d$stat)
+```
+
+`VA`, `VPE` and `VR` are the variance components at each age; `VP` is
+their sum; `h2` and `rep` are the ratios; `IA` and `CVA` are the
+evolvability ($V_A / \bar{z}^2$) and the coefficient of additive genetic
+variation ($100 \sqrt{V_A} / \bar{z}$), reported for Gaussian traits
+with a positive mean; `rG_age` has the correlations between pairs of
+ages (in columns `age` and `age2`); `rG_groups` the cross-sex
+correlations. `ess` is the effective sample size of each summary.
+
+```{r df-rows}
+d[d$stat == "h2" & d$group == "F",
+  c("parameter", "age", "n", "estimate", "lower", "upper", "ess")]
+```
+
+`tidy(s)` gives the same table as a tibble, for ggplot2 or a manuscript
+table.
+
+## Posterior draws
+
+`rrQG()` summarises `rr_posterior()`, which returns every statistic for
+every posterior draw as a `coda::mcmc` object. Anything that is a
+function of the statistics, such as a difference between ages or sexes,
+should be computed draw by draw from it, not from the summary table.
+
+```{r posterior}
+post <- rr_posterior(fit, ages = c(1, 6))
+dim(post)
+head(colnames(post), 8)
+```
+
+The posterior probability that female heritability is higher at age 6
+than at age 1, and the posterior of the difference between the sexes in
+$V_A$ at age 6:
+
+```{r posterior-use}
+mean(post[, "h2[F, age=6]"] > post[, "h2[F, age=1]"])
+diff_VA <- post[, "VA[F, age=6]"] - post[, "VA[M, age=6]"]
+c(median = median(diff_VA), coda::HPDinterval(diff_VA))
+```
+
+`attr(post, "parameters")` describes each column (statistic, group, age,
+scale), so columns can be selected without parsing names.
+
+## The coefficients
+
+`rr_coefficients()` reports the covariance matrices of the polynomial
+coefficients as variances and correlations, with posterior median, mode
+and HPD interval:
+
+```{r coef}
+rr_coefficients(fit, which = "animal")
+```
+
+Within each sex, `r[F:intercept~F:L1]` is the genetic correlation
+between the intercept (the value at mid-age) and the slope: positive
+means individuals with high mid-age breeding values also gain most with
+age, and $V_A$ is larger at the old end of the range than at the young
+end. Across sexes, `r[F:intercept~M:intercept]`
+is the cross-sex genetic correlation at mid-age, and `r[F:L1~M:L1]` says
+whether the same genes change the trait with age in both sexes. The
+slope correlations are usually the least precise numbers in the model.
+
+## Plots
+
+`plot()` draws one panel per statistic, with a ribbon for the interval
+and one colour per group. Colours can be named by group:
+
+```{r plot, fig.height = 6}
+plot(s, stats = c("VA", "VPE", "h2", "rep", "rG_groups"),
+     colours = c(F = "#C2185B", M = "#1976D2"))
+```
+
+`type = "partition"` shows how the phenotypic variance splits at one
+age:
+
+```{r partition, fig.height = 4}
+plot(s, type = "partition", age = 1)
+```
+
+For anything else, plot from `as.data.frame(s)`. A ggplot2 version of the
+heritability panel:
+
+```{r ggplot, eval = FALSE}
+library(ggplot2)
+h2 <- subset(as.data.frame(s), stat == "h2")
+ggplot(h2, aes(age, estimate, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_colour_manual(values = c(F = "#C2185B", M = "#1976D2")) +
+  scale_fill_manual(values = c(F = "#C2185B", M = "#1976D2")) +
+  labs(x = "Age", y = "Heritability")
+```

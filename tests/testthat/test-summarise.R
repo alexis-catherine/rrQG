@@ -104,3 +104,13 @@ test_that("spread_predictions keeps the spread without random draws", {
   expect_equal(mean(q), mean(x), tolerance = 0.01)
   expect_identical(spread_predictions(x), x)
 })
+
+test_that("observed repeatability of a threshold trait gives no QGglmm warnings", {
+  skip_if_not_installed("QGglmm")
+  ped <- small_pedigree()
+  dat <- small_records(ped, family = "threshold", VR = 1, VPE = 0.2)
+  fit <- quick_fit(dat, trait = "y", pedigree = ped, family = "threshold",
+                   age = "age", repeated = TRUE)
+  expect_no_warning(s <- rrQG(fit, ages = 3, n_draws = 5))
+  expect_true("rep_obs" %in% s$stat)
+})

@@ -28,7 +28,7 @@ fit_rr_animal(
   nitt = 13000,
   burnin = 3000,
   thin = 10,
-  progress = interactive(),
+  progress = interactive() && !isTRUE(getOption("knitr.in.progress")),
   verbose = FALSE,
   ...
 )
@@ -121,7 +121,8 @@ The offset prior is added to it.}
 \item{nitt, burnin, thin}{MCMC iterations, burn-in and thinning interval.}
 
 \item{progress}{Show a progress bar? Runs the chain in a background
-process and needs 'callr' and 'cli'. Results are the same.}
+process and needs 'callr' and 'cli'. Results are the same. Off by
+default while knitr runs, so the bar stays out of knitted documents.}
 
 \item{verbose}{Print MCMCglmm's iteration counter? Ignored with
 \code{progress = TRUE}.}

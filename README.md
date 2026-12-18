@@ -23,18 +23,21 @@ It handles
   side by side and labelled;
 - ages binned into classes (`age_bin`), age classes for the residual, and
   choice of polynomial degree by marginal DIC (`rr_age_models()`);
+- a baseline with age in the fixed effects only (`fit_age_baseline()`),
+  to check with `rr_compare_models()` that a random regression is worth
+  having;
 - a pedigree, a relationship matrix (GRM) or a phylogeny.
 
-Checks: `rr_diagnostics()` (ESS, autocorrelation), `rr_gelman()` (chains
-from dispersed starting values), `rr_ppc()` (posterior predictive checks
-that use each record's own exposure) and `rr_prior_check()` (prior next to
+Checks: `rr_diagnostics()` (ESS, autocorrelation, Heidelberger-Welch),
+`rr_gelman()` (chains from dispersed starting values), `rr_ppc()`
+(posterior predictive checks that use each record's own exposure) and `rr_prior_check()` (prior next to
 posterior).
 
 ## Installation
 
 ```r
 # install.packages("remotes")
-remotes::install_local("rrQG.zip")   # or the unzipped folder
+remotes::install_github("alexis-catherine/rrQG")
 ```
 
 QGglmm is needed for observed-scale summaries:
@@ -59,9 +62,12 @@ res
 plot(res)
 ```
 
-The vignette (`vignette("rrQG")`) goes through a sex-specific Poisson model
-step by step and shows how an MCMCglmm model written by hand maps to the
-arguments here.
+`vignette("rrQG")` goes through a sex-specific Poisson model step by
+step. The other articles, also at <https://alexisgarretson.com/rrQG/>,
+cover the random regression model itself, choosing the polynomial
+degrees, sex-specific curves, counts and offsets, latent and observed
+scales, joint models, translating an MCMCglmm script, priors and
+convergence, and troubleshooting.
 
 ## Possible future additions
 

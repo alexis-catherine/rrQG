@@ -47,4 +47,5 @@ Suggests:
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
-URL: http://alexisgarretson.com/rrQG/
+URL: https://alexisgarretson.com/rrQG/, https://github.com/alexis-catherine/rrQG
+BugReports: https://github.com/alexis-catherine/rrQG/issues

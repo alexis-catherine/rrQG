@@ -1,4 +1,75 @@
-url: http://alexisgarretson.com/rrQG/
+url: https://alexisgarretson.com/rrQG/
+
 template:
   bootstrap: 5
+  bslib:
+    primary: "#0072B2"
+  math-rendering: katex
 
+home:
+  title: "rrQG: random regression animal models for quantitative genetics"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+- title: Fit a model
+  desc: >
+    Fit an animal model with genetic and permanent-environment curves
+    over age, for one or more Gaussian, Poisson or binary traits, and
+    choose the polynomial degrees.
+  contents:
+  - fit_rr_animal
+  - fit_age_baseline
+  - rr_age_models
+  - rr_compare_models
+- title: Results
+  desc: >
+    Variances, heritability, repeatability and genetic correlations by
+    age, on the latent and observed scales.
+  contents:
+  - rrQG
+  - rr_posterior
+  - rr_coefficients
+  - summary.rr_animal
+  - plot.rrQG_summary
+  - tidy.rrQG_summary
+- title: Checks
+  desc: Convergence, the influence of the prior, and the fit to the data.
+  contents:
+  - rr_diagnostics
+  - rr_gelman
+  - rr_prior_check
+  - rr_ppc
+- title: Simulation
+  desc: Simulate pedigrees and longitudinal records with known parameters.
+  contents:
+  - simulate_pedigree
+  - simulate_rr
+- title: Package
+  contents:
+  - rrQG-package
+
+articles:
+- title: Start here
+  navbar: ~
+  contents:
+  - rrQG
+  - '`random-regression`'
+  - '`reading-output`'
+- title: Modelling
+  navbar: Modelling
+  contents:
+  - '`age-degree`'
+  - '`by-sex`'
+  - '`counts-offsets`'
+  - '`latent-observed`'
+  - '`several-traits`'
+  - '`from-mcmcglmm`'
+- title: Doing it well
+  navbar: Doing it well
+  contents:
+  - '`priors-convergence`'
+  - troubleshooting

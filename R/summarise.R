@@ -382,10 +382,17 @@ observed_stats <- function(components, in_vp, predictions, fixed, family,
   out <- c(mean_obs = genetic$mean.obs, VP_obs = genetic$var.obs,
            VA_obs = genetic$var.a.obs, h2_obs = genetic$h2.obs)
   if ("VPE" %in% names(components)) {
-    individual <- QGglmm::QGicc(mu = mu, predict = predict,
-                                var.comp = VA + components[["VPE"]],
-                                var.p = latent_VP, model = model,
-                                verbose = FALSE)
+    # For binom1.probit, QGicc() warns on every call that part of its
+    # answer comes from an integral; that is expected, not a problem.
+    individual <- withCallingHandlers(
+      QGglmm::QGicc(mu = mu, predict = predict,
+                    var.comp = VA + components[["VPE"]],
+                    var.p = latent_VP, model = model, verbose = FALSE),
+      warning = function(w) {
+        if (grepl("not totally", conditionMessage(w))) {
+          invokeRestart("muffleWarning")
+        }
+      })
     out["rep_obs"] <- individual$icc.obs
   }
   if (family == "poisson" && fixed == "exclude") {

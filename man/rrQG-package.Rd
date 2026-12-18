@@ -12,7 +12,9 @@ observed scale. Start with \code{vignette("rrQG")}.
 }
 \details{
 The main functions: \code{\link[=fit_rr_animal]{fit_rr_animal()}} fits a model; \code{\link[=rrQG]{rrQG()}} summarises
-it; \code{\link[=rr_age_models]{rr_age_models()}} compares polynomial degrees; \code{\link[=rr_coefficients]{rr_coefficients()}}
+it; \code{\link[=fit_age_baseline]{fit_age_baseline()}} fits the baseline with age as a fixed effect
+only, and \code{\link[=rr_compare_models]{rr_compare_models()}} compares it with random regressions;
+\code{\link[=rr_age_models]{rr_age_models()}} compares polynomial degrees; \code{\link[=rr_coefficients]{rr_coefficients()}}
 gives the variances and correlations of the polynomial coefficients;
 \code{\link[=rr_diagnostics]{rr_diagnostics()}}, \code{\link[=rr_gelman]{rr_gelman()}} and \code{\link[=rr_ppc]{rr_ppc()}} check the fit;
 \code{\link[=simulate_pedigree]{simulate_pedigree()}} and \code{\link[=simulate_rr]{simulate_rr()}} simulate data.

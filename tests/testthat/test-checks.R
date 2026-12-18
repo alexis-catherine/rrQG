@@ -22,6 +22,18 @@ test_that("diagnostics, posterior predictive checks and Gelman run", {
   d <- rr_diagnostics(fit)
   expect_s3_class(d, "rr_diagnostics")
   expect_true(any(grepl("Offset coefficient", d$verdict)))
+  expect_true(any(grepl("Heidelberger-Welch", d$verdict)))
+  # lags as long as the (short) test chain are dropped
+  expect_true(all(c("lag_1", "lag_5", "lag_10") %in% names(d$autocorr)))
+  expect_equal(d$table$autocorr, d$autocorr$lag_1)
+  expect_setequal(unique(d$heidel$part), c("VCV", "Sol"))
+  expect_true(all(d$table$stationarity %in% c("passed", "failed")))
+  expect_false(any(grepl("log_exposure", d$heidel$parameter)))
+  sol <- as.matrix(fit$model$Sol)[, d$autocorr$parameter[d$autocorr$part ==
+                                                         "Sol"]]
+  expect_equal(d$autocorr$lag_5[d$autocorr$part == "Sol"],
+               unname(coda::autocorr.diag(coda::mcmc(sol), lags = 5)[1, ]))
+  expect_output(print(d), "Heidelberger-Welch")
   ppc <- rr_ppc(fit, n_sims = 5, seed = 1)
   expect_equal(nrow(ppc$replicates$y), 5)
   expect_true(all(c("mean", "var", "max", "q99") %in% ppc$table$statistic))
@@ -29,6 +41,9 @@ test_that("diagnostics, posterior predictive checks and Gelman run", {
   g <- rr_gelman(fit, chains = 2, cores = 1, seed = 1)
   expect_s3_class(g, "rr_gelman")
   expect_equal(nrow(g$pooled$model$VCV), 2 * nrow(fit$model$VCV))
+  d_pooled <- rr_diagnostics(g$pooled)
+  expect_setequal(unique(d_pooled$heidel$chain), 1:2)  # tested in each chain
+  expect_output(print(d_pooled), "each of 2 chains")
 })
 
 test_that("a fixed residual block keeps its value when spread", {

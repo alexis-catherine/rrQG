@@ -85,7 +85,8 @@
 #'   The offset prior is added to it.
 #' @param nitt,burnin,thin MCMC iterations, burn-in and thinning interval.
 #' @param progress Show a progress bar? Runs the chain in a background
-#'   process and needs 'callr' and 'cli'. Results are the same.
+#'   process and needs 'callr' and 'cli'. Results are the same. Off by
+#'   default while knitr runs, so the bar stays out of knitted documents.
 #' @param verbose Print MCMCglmm's iteration counter? Ignored with
 #'   `progress = TRUE`.
 #' @param ... Passed to [MCMCglmm::MCMCglmm()].
@@ -123,7 +124,9 @@ fit_rr_animal <- function(data, trait, pedigree = NULL, relmat = NULL,
                           drop_incomplete = FALSE,
                           prior = c("px", "iw", "px_wide"),
                           nitt = 13000, burnin = 3000, thin = 10,
-                          progress = interactive(), verbose = FALSE, ...) {
+                          progress = interactive() &&
+                            !isTRUE(getOption("knitr.in.progress")),
+                          verbose = FALSE, ...) {
   # A list is an MCMCglmm prior written by hand (G and R parts).
   user_prior <- if (is.list(prior)) prior else NULL
   prior <- if (is.list(prior)) "user" else match.arg(prior)

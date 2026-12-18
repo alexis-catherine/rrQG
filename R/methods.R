@@ -8,7 +8,17 @@ print.rr_animal <- function(x, ...) {
       ", fitted with MCMCglmm\n", sep = "")
   cat("  Records: ", x$n_records, " on ", x$n_individuals, " individuals\n",
       sep = "")
-  if (!is.null(x$age)) {
+  if (!is.null(x$baseline)) {
+    b <- x$baseline
+    effect <- if (b$age_effect == "factor") {
+      paste0("one mean per age (", b$n_age_classes, " ages)")
+    } else {
+      paste(b$age_effect, "curve")
+    }
+    cat("  Age `", b$age, "` in the fixed effects only: ", effect,
+        "; one genetic", if (x$repeated) " and one permanent-environment",
+        " value per individual\n", sep = "")
+  } else if (!is.null(x$age)) {
     cat("  Random regression on `", x$age$column, "` (", x$age$range[1],
         " to ", x$age$range[2], "): Legendre degree ",
         x$age$orders[["genetic"]], " genetic",

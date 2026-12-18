@@ -35,8 +35,44 @@ test_that("rr_age_models ranks Gaussian fits and refuses others", {
   expect_equal(comparison$table$dDIC[1], 0)
   expect_output(print(comparison), "marginal DIC")
 
-  counts <- small_records(ped, family = "poisson")
-  poisson_fit <- quick_fit(counts, "y", pedigree = ped, family = "poisson",
-                           repeated = TRUE, age = "age")
-  expect_error(rr_age_models(poisson_fit), "Gaussian")
+  # Joint models with a non-Gaussian trait cannot be compared.
+  two <- small_records(ped, family = "poisson")
+  two$z <- stats::rnorm(nrow(two))
+  joint_fit <- quick_fit(two, c("y", "z"), pedigree = ped,
+                         family = c("poisson", "gaussian"), age = "age",
+                         repeated = TRUE)
+  expect_error(rr_age_models(joint_fit), "single Poisson")
+})
+
+test_that("record likelihoods for Poisson and threshold traits are right", {
+  y <- c(0, 2, 7)
+  m <- c(-0.5, 0.3, 1.8)
+  sigma <- c(0.4, 0.7, 0.2)
+  # Poisson-lognormal against numerical integration.
+  direct <- vapply(seq_along(y), function(i) {
+    log(stats::integrate(function(e) stats::dpois(y[i], exp(e)) *
+                           stats::dnorm(e, m[i], sigma[i]), -Inf, Inf)$value)
+  }, numeric(1))
+  p <- poisson_lognormal(y, m, sigma)
+  expect_equal(p$value, direct, tolerance = 1e-6)
+  h <- 1e-4
+  for (f in list(poisson_lognormal, threshold_probit)) {
+    yy <- if (identical(f, threshold_probit)) c(0, 1, 1) else y
+    l <- f(yy, m, sigma)
+    up <- f(yy, m + h, sigma)$value
+    down <- f(yy, m - h, sigma)$value
+    expect_equal(l$first, (up - down) / (2 * h), tolerance = 1e-5)
+    expect_equal(l$second, (up - 2 * l$value + down) / h^2, tolerance = 1e-3)
+  }
+  expect_equal(threshold_probit(1, 0.5, 1)$value, stats::pnorm(0.5, log.p = TRUE))
+})
+
+test_that("the Laplace marginal DIC runs for a Poisson fit", {
+  ped <- small_pedigree()
+  dat <- small_records(ped, family = "poisson", exposure = c(1, 5),
+                       VPE = 0.1)
+  fit <- quick_fit(dat, "y", pedigree = ped, family = "poisson",
+                   offset = "exposure", age = "age", repeated = TRUE)
+  dic <- marginal_dic(fit, n_draws = 5)
+  expect_true(all(is.finite(dic)))
 })

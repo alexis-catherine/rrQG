@@ -1,0 +1,180 @@
+---
+title: "Counts and offsets"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Counts and offsets}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- This file is generated from counts-offsets.Rmd.orig by
+     dev/precompute_vignettes.R. Edit the .orig file, not this one. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5)
+```
+
+Counts (offspring, mutations, parasites, visits) are fitted as Poisson
+traits with a log link. When records were observed for different lengths
+of time or effort, the expected count scales with that exposure, and the
+model needs an offset. This article covers the offset, what the residual
+variance of a Poisson model means, and how to check that the model
+reproduces the counts.
+
+```{r setup}
+library(rrQG)
+```
+
+## The model for one record
+
+For a record with exposure $E$,
+
+$$y \sim \mathrm{Poisson}(\lambda), \qquad
+\log \lambda = \log E + \mu(t) + a(t) + p(t) + e,$$
+
+where $a(t)$ and $p(t)$ are the genetic and permanent-environment curves
+and $e$ is a record-level residual. MCMCglmm always fits $e$ for Poisson
+traits. It makes the counts overdispersed relative to a Poisson with the
+same mean, and its variance $V_R$ is part of the latent-scale $V_P$.
+
+## The offset
+
+An offset is a fixed effect whose coefficient is known to be 1. The usual
+way to write it, `offset(log(exposure))` in the fixed formula, does
+nothing in MCMCglmm: the term is dropped without a message, and the
+model is fitted as if every record had the same exposure. rrQG refuses
+`offset()` terms and asks for the column instead:
+
+```{r refuse, error = TRUE}
+set.seed(5)
+ped <- simulate_pedigree(n_gen = 3, n_per_gen = 250, n_sires = 25)
+dat <- simulate_rr(ped, n_records = 3, ages = 1:6,
+                   VA = matrix(c(0.30, 0.05,
+                                 0.05, 0.10), 2),
+                   VPE = 0.2, VR = 0.2, mean = 0,
+                   family = "poisson", exposure = c(1, 20))
+fit_rr_animal(dat, trait = "y", pedigree = ped, family = "poisson",
+              covariates = "offset(log(exposure))", age = "age",
+              repeated = TRUE)
+```
+
+With `offset = "exposure"`, rrQG adds `log_exposure` as a covariate and
+gives its coefficient a prior with mean 1 and variance $10^{-6}$, so it
+cannot move from 1. The other fixed effects get a prior with variance
+$10^8$, flat for any practical purpose.
+
+```{r fit}
+fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, family = "poisson",
+                     offset = "exposure", age = "age", repeated = TRUE,
+                     nitt = 8000, burnin = 1000, thin = 7)
+fit$prior_spec$B
+summary(fit$model$Sol[, "log_exposure"])
+```
+
+`offset` takes the exposures themselves, not their logs; a column with
+zeros or negative values gives an error. Records with zero exposure carry
+no information about the rate and should be dropped.
+
+## What happens without it
+
+The same data fitted with no offset:
+
+```{r no-offset}
+fit_none <- fit_rr_animal(dat, trait = "y", pedigree = ped,
+                          family = "poisson", age = "age", repeated = TRUE,
+                          nitt = 8000, burnin = 1000, thin = 7)
+latent <- function(f) {
+  x <- rrQG(f, ages = 3.5, observed = FALSE)
+  x <- x[x$stat %in% c("VA", "VR", "h2", "rep"), ]
+  setNames(round(x$estimate, 3), x$stat)
+}
+rbind(offset = latent(fit), none = latent(fit_none))
+```
+
+These are latent-scale values at mid-age. Without
+the offset the variation in exposure has to go somewhere, and most of it
+lands in the residual, so heritability and repeatability are biased down.
+In four simulated data sets like this one (true intercept 0, $h^2$ 0.43,
+repeatability 0.71), fits without the offset gave an intercept of 2.16,
+$h^2$ 0.27 and repeatability 0.46, and no interval covered the truth; with
+the offset the estimates were -0.0003, 0.44 and 0.72.
+
+When exposure is correlated with genotype (longer-lived individuals
+observed for longer, for example) the bias can go in either direction,
+and it also moves the genetic covariances with age.
+
+## Results at a given exposure
+
+Latent-scale summaries do not depend on exposure: log exposure only
+shifts the latent mean. Observed-scale summaries do, because the variance
+of a count grows with its mean. By default rrQG reports them at the
+median exposure and says so in the header:
+
+```{r exposure-default}
+s <- rrQG(fit, ages = c(1, 6))
+s
+```
+
+`exposure = 1` gives the numbers for one unit of exposure (one year, one
+sampling night), the natural choice when comparing studies.
+`exposure = "observed"` keeps each record's own exposure and averages
+over them:
+
+```{r exposure-settings}
+e1 <- rrQG(fit, ages = c(1, 6), exposure = 1)
+e_obs <- rrQG(fit, ages = c(1, 6), exposure = "observed")
+keep <- c("mean_obs", "h2_obs", "rep_obs")
+data.frame(parameter = s$parameter[s$stat %in% keep],
+           median_exposure = round(s$estimate[s$stat %in% keep], 3),
+           exposure_1 = round(e1$estimate[e1$stat %in% keep], 3),
+           observed = round(e_obs$estimate[e_obs$stat %in% keep], 3))
+```
+
+Observed-scale heritability of counts rises with the mean count, since
+the Poisson sampling noise becomes a smaller share of the variance. Always
+report the exposure with an observed-scale number.
+`vignette("latent-observed")` has more on the two scales.
+
+## Checking the fit to the counts
+
+`rr_ppc()` simulates replicate data sets from posterior draws, with each
+record's own exposure, and compares summaries of the replicates with the
+data:
+
+```{r ppc}
+ppc <- rr_ppc(fit, n_sims = 200, seed = 1)
+ppc
+```
+
+`p` is the share of replicates at least as large as the observed value.
+Values near 0 or 1 mean the model does not reproduce that feature of the
+data. The maximum and upper quantiles are the most informative for
+counts: they show whether the residual variance captures the tail.
+
+Data with excess zeros (a fifth of the counts set to zero, as if some
+individuals were missed):
+
+```{r ppc-zeros}
+dat_zi <- dat
+dat_zi$y[sample(nrow(dat_zi), nrow(dat_zi) / 5)] <- 0
+fit_zi <- fit_rr_animal(dat_zi, trait = "y", pedigree = ped,
+                        family = "poisson", offset = "exposure",
+                        age = "age", repeated = TRUE,
+                        nitt = 8000, burnin = 1000, thin = 7)
+ppc_zi <- rr_ppc(fit_zi, n_sims = 200, seed = 1)
+ppc_zi
+plot(ppc_zi, statistic = "max")
+```
+
+The model absorbs the extra zeros by inflating the residual variance,
+which fattens the upper tail of the replicates beyond what the data
+show. MCMCglmm has zero-inflated Poisson families (`zipoisson`), but
+rrQG does not fit them; if zeros come from a separate process, such as
+failure to detect, model that process directly or analyse the non-zero
+records separately.
+
+## Several Poisson traits, and Poisson with Gaussian
+
+With several traits, the offset enters every Poisson trait and none of
+the others. `vignette("several-traits")` has an example.
