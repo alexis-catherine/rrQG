@@ -26,7 +26,7 @@ rr_age_models(
 - fit:
 
   A random regression fit from
-  [`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
+  [`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
   with `age`.
 
 - orders:
@@ -40,7 +40,7 @@ rr_age_models(
 - residual:
 
   Also compare one residual variance against residual variances by age
-  class (`age_breaks`). Not with `by`.
+  class (`age_breaks`). Not with `by` or threshold traits.
 
 - age_breaks:
 
@@ -73,7 +73,12 @@ The DIC here integrates out the random effects (the marginal likelihood,
 as in REML-based comparisons). The DIC that MCMCglmm reports conditions
 on the random effects instead and picks overly rich random regressions.
 Treat differences under about 5 as ties and prefer the simpler model.
-Only Gaussian traits with complete records can be compared this way.
+For Gaussian traits the marginal likelihood is exact. For a single
+Poisson or threshold trait it is a Laplace approximation over the random
+effects, with the record-level residual integrated exactly (threshold)
+or by quadrature (Poisson); this is slower, as each posterior draw needs
+its own optimisation. Records must be complete, and joint models with a
+non-Gaussian trait cannot be compared.
 
 ## Examples
 

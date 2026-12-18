@@ -6,7 +6,7 @@ with intervals and effective sample sizes. In it, `L1`, `L2`, ... are
 the Legendre polynomials of rescaled age, and `log_exposure` is the
 offset, whose coefficient should be 1. For heritability and
 repeatability by age, use
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md).
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md).
 
 ## Usage
 

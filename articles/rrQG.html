@@ -5,7 +5,8 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Get started with rrQG • rrQG</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -30,11 +31,31 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/rrQG.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/random-regression.html">Random regression on age</a></li>
+    <li><a class="dropdown-item" href="../articles/reading-output.html">Reading the output</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><a class="dropdown-item" href="../articles/age-degree.html">Choosing the age degree</a></li>
+    <li><a class="dropdown-item" href="../articles/by-sex.html">Sex-specific curves</a></li>
+    <li><a class="dropdown-item" href="../articles/counts-offsets.html">Counts and offsets</a></li>
+    <li><a class="dropdown-item" href="../articles/latent-observed.html">Latent and observed scales</a></li>
+    <li><a class="dropdown-item" href="../articles/several-traits.html">Several traits</a></li>
+    <li><a class="dropdown-item" href="../articles/from-mcmcglmm.html">From an MCMCglmm script</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Doing it well</h6></li>
+    <li><a class="dropdown-item" href="../articles/priors-convergence.html">Priors and convergence</a></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">Troubleshooting</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/alexis-catherine/rrQG/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -51,12 +72,14 @@
       <h1>Get started with rrQG</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/alexis-catherine/rrQG/blob/main/vignettes/rrQG.Rmd" class="external-link"><code>vignettes/rrQG.Rmd</code></a></small>
       <div class="d-none name"><code>rrQG.Rmd</code></div>
     </div>
 
     
     
+<!-- This file is generated from rrQG.Rmd.orig by
+     dev/precompute_vignettes.R. Edit the .orig file, not this one. -->
 <p>rrQG fits animal models in which genetic and permanent-environment
 values change with age, and reports what these models are usually fitted
 for: additive genetic variance, heritability and repeatability at each
@@ -64,47 +87,32 @@ age, and genetic correlations between ages, sexes and traits. Models are
 fitted with MCMCglmm. Poisson and binary traits are reported on the
 latent scale and on the observed scale (with QGglmm), and Poisson traits
 can have an offset.</p>
-<p>The chains below are far too short for real results; they keep this
-vignette quick to build.</p>
+<p>This page runs one model from start to finish. The other articles
+take each step further. The chains here are far too short for real
+results; they keep the page quick to build.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://alexisgarretson.com/rrQG/">rrQG</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://alexisgarretson.com/rrQG/">rrQG</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="the-model">The model<a class="anchor" aria-label="anchor" href="#the-model"></a>
 </h2>
-<p>For a record of individual
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
-at age
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>η</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>K</mi></munderover><msub><mi>ϕ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><msup><mi>K</mi><mo>′</mo></msup></munderover><msub><mi>ϕ</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">\eta_{it} = \mu(t) + \sum_{k=0}^{K} \phi_k(t)\, a_{ik} +
-\sum_{k=0}^{K'} \phi_k(t)\, p_{ik} + e_{it},</annotation></semantics></math></p>
-<p>where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\phi_k</annotation></semantics></math>
-are normalised Legendre polynomials of age rescaled to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">a_{ik}</annotation></semantics></math>
-are genetic coefficients with covariance matrix
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>A</mi></msub><annotation encoding="application/x-tex">K_A</annotation></semantics></math>
-(correlated between relatives through the pedigree),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">p_{ik}</annotation></semantics></math>
-are permanent-environment coefficients with covariance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>P</mi><mi>E</mi></mrow></msub><annotation encoding="application/x-tex">K_{PE}</annotation></semantics></math>,
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mu(t)</annotation></semantics></math>
-is a fixed mean curve. For a Gaussian trait
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-is the trait; for a Poisson trait it is the log of the expected count;
-for a binary trait it is the probit-scale liability. The genetic
-variance at age
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><msub><mi>K</mi><mi>A</mi></msub><mi>ϕ</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_A(t) = \phi(t)' K_A \phi(t)</annotation></semantics></math>,
-and the same form gives covariances between ages, sexes and traits.</p>
-<p>Legendre polynomials on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>
-are orthogonal, which keeps the intercept and slope coefficients from
-being strongly correlated. With a degree-0 term of 1, the intercept
-variance is the genetic variance at the middle of the age range when the
-slope terms are zero.</p>
+<p>For a record of individual <span class="math inline">i</span> at age
+<span class="math inline">t</span>,</p>
+<p><span class="math display">\eta_{it} = \mu(t) + \sum_{k=0}^{K}
+\phi_k(t)\, a_{ik} +
+\sum_{k=0}^{K'} \phi_k(t)\, p_{ik} + e_{it},</span></p>
+<p>where <span class="math inline">\phi_k</span> are normalised Legendre
+polynomials of age rescaled to <span class="math inline">[-1, 1]</span>,
+<span class="math inline">a_{ik}</span> are genetic coefficients with
+covariance matrix <span class="math inline">K_A</span> (correlated
+between relatives through the pedigree), <span class="math inline">p_{ik}</span> are permanent-environment coefficients
+with covariance <span class="math inline">K_{PE}</span>, and <span class="math inline">\mu(t)</span> is a fixed mean curve. For a Gaussian
+trait <span class="math inline">\eta</span> is the trait; for a Poisson
+trait it is the log of the expected count; for a binary trait it is the
+probit-scale liability. The genetic variance at age <span class="math inline">t</span> is <span class="math inline">V_A(t) =
+\phi(t)' K_A \phi(t)</span>, and the same form gives covariances
+between ages, sexes and traits.
+<code><a href="../articles/random-regression.html">vignette("random-regression")</a></code> works through what this means
+without fitting anything.</p>
 </div>
 <div class="section level2">
 <h2 id="simulated-data">Simulated data<a class="anchor" aria-label="anchor" href="#simulated-data"></a>
@@ -144,7 +152,7 @@ and records share samples that add variance.</p>
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">dat</span>, trait <span class="op">=</span> <span class="st">"y"</span>, pedigree <span class="op">=</span> <span class="va">ped</span>, family <span class="op">=</span> <span class="st">"poisson"</span>,</span>
 <span>                     offset <span class="op">=</span> <span class="st">"exposure"</span>, age <span class="op">=</span> <span class="st">"age"</span>, by <span class="op">=</span> <span class="st">"sex"</span>,</span>
 <span>                     repeated <span class="op">=</span> <span class="cn">TRUE</span>, random <span class="op">=</span> <span class="st">"sample_id"</span>,</span>
-<span>                     nitt <span class="op">=</span> <span class="fl">6000</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, thin <span class="op">=</span> <span class="fl">5</span>, progress <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>                     nitt <span class="op">=</span> <span class="fl">6000</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, thin <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; Animal model for `y` (Poisson, log link), fitted with MCMCglmm</span></span>
 <span><span class="co">#&gt;   Records: 2400 on 800 individuals</span></span>
@@ -153,65 +161,35 @@ and records share samples that add variance.</p>
 <span><span class="co">#&gt;   Offset: log(`exposure`)</span></span>
 <span><span class="co">#&gt;   Variance components: animal, permanent:F, permanent:M, sample_id, units:F, units:M</span></span>
 <span><span class="co">#&gt;   Posterior draws kept: 1000</span></span></code></pre></div>
+<p><code>age = "age"</code> makes the genetic and permanent-environment
+values linear functions of age (<code>age_order = 1</code>, the
+default). <code>by = "sex"</code> gives each sex its own curves and
+residual variance and estimates the genetic covariance between the
+sexes. <code>repeated = TRUE</code> adds the permanent-environment
+curve, and <code>random</code> adds <code>sample_id</code> as an extra
+variance. <code>offset</code> takes each record’s exposure; MCMCglmm
+ignores <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> in a formula, so rrQG fixes the
+coefficient of log exposure at 1 through the prior instead
+(<code><a href="../articles/counts-offsets.html">vignette("counts-offsets")</a></code>).</p>
 <p>The MCMCglmm model behind it:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Fixed</span><span class="op">$</span><span class="va">formula</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Fixed</span><span class="op">$</span><span class="va">formula</span>, showEnv <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; y ~ sex - 1 + sex:L1 + log_exposure</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x58befb09ae58&gt;</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Random</span><span class="op">$</span><span class="va">formula</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Random</span><span class="op">$</span><span class="va">formula</span>, showEnv <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ~us(sex + sex:L1):animal + us(at.level(sex, "F") + at.level(sex, </span></span>
 <span><span class="co">#&gt;     "F"):L1):permanent + us(at.level(sex, "M") + at.level(sex, </span></span>
 <span><span class="co">#&gt;     "M"):L1):permanent + sample_id</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x58befb09ae58&gt;</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Residual</span><span class="op">$</span><span class="va">formula</span></span>
-<span><span class="co">#&gt; ~us(at.level(sex, "F")):units + us(at.level(sex, "M")):units</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x58befb09ae58&gt;</span></span></code></pre></div>
-<p><code>by = "sex"</code> gives a genetic matrix over sex-specific
-intercepts and slopes, <code>us(sex + sex:L1):animal</code>, so
-cross-sex genetic covariances are estimated; a permanent-environment
-curve for each sex,
-<code>us(at.level(sex, "F") + at.level(sex, "F"):L1):permanent</code>;
-and a residual variance for each sex. <code>L1</code> is the first
-Legendre polynomial of rescaled age, used in both the fixed and the
-random parts. The genetic and permanent-environment degrees can differ:
-<code>age_order = c(2, 1)</code>. <code>age_bin = 5</code> rounds ages
-to multiples of 5 before fitting.</p>
-<div class="section level3">
-<h3 id="the-offset">The offset<a class="anchor" aria-label="anchor" href="#the-offset"></a>
-</h3>
-<p>MCMCglmm ignores <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> terms without a warning, so a
-formula such as <code>y ~ age + offset(log(exposure))</code> fits a
-model with no offset. An offset is a fixed effect whose coefficient is
-known to be 1, so rrQG adds <code>log_exposure</code> as a covariate and
-gives its coefficient a prior with mean 1 and variance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><annotation encoding="application/x-tex">10^{-6}</annotation></semantics></math>
-(other fixed effects get a flat prior). The coefficient stays at 1:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Sol</span><span class="op">[</span>, <span class="st">"log_exposure"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Iterations = 1001:5996</span></span>
-<span><span class="co">#&gt; Thinning interval = 5 </span></span>
-<span><span class="co">#&gt; Number of chains = 1 </span></span>
-<span><span class="co">#&gt; Sample size per chain = 1000 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 1. Empirical mean and standard deviation for each variable,</span></span>
-<span><span class="co">#&gt;    plus standard error of the mean:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;           Mean             SD       Naive SE Time-series SE </span></span>
-<span><span class="co">#&gt;      1.0000389      0.0009867      0.0000312      0.0000312 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 2. Quantiles for each variable:</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   2.5%    25%    50%    75%  97.5% </span></span>
-<span><span class="co">#&gt; 0.9981 0.9994 1.0001 1.0007 1.0020</span></span></code></pre></div>
-<p><code>offset</code> takes the exposures themselves, not their
-logs.</p>
-</div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">Residual</span><span class="op">$</span><span class="va">formula</span>, showEnv <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ~us(at.level(sex, "F")):units + us(at.level(sex, "M")):units</span></span></code></pre></div>
+<p><code>L1</code> is the first Legendre polynomial of rescaled age,
+used in the fixed and the random parts alike.
+<code><a href="../articles/from-mcmcglmm.html">vignette("from-mcmcglmm")</a></code> maps a hand-written MCMCglmm call
+onto these arguments.</p>
 </div>
 <div class="section level2">
 <h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rrQG.html">rrQG</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">s</span></span>
 <span><span class="co">#&gt; Animal model for `y` (Poisson, log link): posterior median [95% HPD interval]</span></span>
@@ -314,345 +292,54 @@ logs.</p>
 <span><span class="co">#&gt; age = 6 0.406 [-0.114, 0.792]  194  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Some effective sample sizes are below 400.</span></span></code></pre></div>
-<p>On the latent (log) scale, <code>h2</code> is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>V</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_A(t) / V_P(t)</annotation></semantics></math>
-and <code>rep</code> is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>V</mi><mi>A</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>V</mi><mrow><mi>P</mi><mi>E</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>V</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(V_A(t) + V_{PE}(t)) / V_P(t)</annotation></semantics></math>,
-where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>P</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V_P(t)</annotation></semantics></math>
-is the sum of the variance components at age
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
-On the observed scale, QGglmm turns the latent variances into the mean,
-variance and heritability of the counts themselves (de Villemereuil et
-al. 2016); <code>rep_obs</code> is the observed-scale repeatability from
-<code><a href="https://rdrr.io/pkg/QGglmm/man/QGicc.html" class="external-link">QGglmm::QGicc()</a></code>. Genetic correlations are the same on both
-scales.</p>
-<p>The printed table shows the main statistics; the data frame has all
-of them (variance components, the latent mean, the share of each extra
-random effect, evolvability), with <code>n</code>, the number of
-individuals with a record at that age:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"parameter"</span>, <span class="st">"n"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;               parameter   n   estimate      lower     upper</span></span>
-<span><span class="co">#&gt; 1        mean[F, age=1] 190 1.86468018 1.66127134 2.0340541</span></span>
-<span><span class="co">#&gt; 2          VA[F, age=1] 190 0.36141082 0.18731829 0.5629816</span></span>
-<span><span class="co">#&gt; 3         VPE[F, age=1] 190 0.23679033 0.09527647 0.3750055</span></span>
-<span><span class="co">#&gt; 4 V_sample_id[F, age=1] 190 0.05435323 0.02200656 0.1047508</span></span>
-<span><span class="co">#&gt; 5          VR[F, age=1] 190 0.22115985 0.17837106 0.2748800</span></span>
-<span><span class="co">#&gt; 6          VP[F, age=1] 190 0.87992307 0.71604160 1.0415957</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="which-records-the-observed-scale-describes">Which records the observed scale describes<a class="anchor" aria-label="anchor" href="#which-records-the-observed-scale-describes"></a>
-</h3>
-<p>Observed-scale numbers depend on the latent mean, so they need to say
-which mean. Three settings decide it.</p>
-<p><code>exposure</code>: with an offset, the expected count scales with
-exposure, and so do the observed-scale variances and heritability. By
-default rrQG reports at the median exposure, and says so in the header.
-Use <code>exposure = 1</code> for numbers per unit of exposure, or
-<code>exposure = "observed"</code> to keep each record’s own
-exposure.</p>
-<p><code>fixed_variance</code>: with <code>"exclude"</code> (the
-default), summaries are conditional on the fixed effects: one latent
-mean per age and sex, the average of the records’ fixed-effect
-predictions there (or at the covariate values in <code>at</code>). With
-<code>"include"</code>, the spread of the fixed-effect predictions
-counts as phenotypic variance: on the latent scale their variance is
-added to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>P</mi></msub><annotation encoding="application/x-tex">V_P</annotation></semantics></math>;
-on the observed scale the link is not linear, so QGglmm averages over
-the predictions instead of adding a variance (its <code>predict</code>
-argument). The two can differ a lot on the observed scale. Ask for both
-to see them side by side:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rrQG.html">rrQG</a></span><span class="op">(</span><span class="va">fit</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, fixed_variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exclude"</span>, <span class="st">"include"</span><span class="op">)</span>,</span>
-<span>             exposure <span class="op">=</span> <span class="st">"observed"</span>, n_draws <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">both</span><span class="op">[</span><span class="va">both</span><span class="op">$</span><span class="va">stat</span> <span class="op">==</span> <span class="st">"h2_obs"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"parameter"</span>, <span class="st">"estimate"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                         parameter  estimate      lower     upper</span></span>
-<span><span class="co">#&gt; 13               h2_obs[F, age=1] 0.2399277 0.14515237 0.3329510</span></span>
-<span><span class="co">#&gt; 29  h2_obs[F, age=1, incl. fixed] 0.1795150 0.10850073 0.2453033</span></span>
-<span><span class="co">#&gt; 43               h2_obs[M, age=1] 0.1580611 0.03694770 0.2695582</span></span>
-<span><span class="co">#&gt; 59  h2_obs[M, age=1, incl. fixed] 0.1137812 0.02615489 0.1920806</span></span>
-<span><span class="co">#&gt; 73               h2_obs[F, age=6] 0.1799339 0.05642766 0.2783013</span></span>
-<span><span class="co">#&gt; 89  h2_obs[F, age=6, incl. fixed] 0.1346646 0.04169763 0.2092152</span></span>
-<span><span class="co">#&gt; 103              h2_obs[M, age=6] 0.2044634 0.09634931 0.3571817</span></span>
-<span><span class="co">#&gt; 119 h2_obs[M, age=6, incl. fixed] 0.1490906 0.05554443 0.2473933</span></span></code></pre></div>
-<p><code>random_variance</code>: extra random effects such as
-<code>sample_id</code> count in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>P</mi></msub><annotation encoding="application/x-tex">V_P</annotation></semantics></math>
-by default, on both scales. <code>random_variance = "exclude"</code>
-leaves them out, for heritability among records from the same
-sample.</p>
-</div>
-<div class="section level3">
-<h3 id="plots">Plots<a class="anchor" aria-label="anchor" href="#plots"></a>
-</h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>On the latent (log) scale, <code>h2</code> is <span class="math inline">V_A(t) / V_P(t)</span> and <code>rep</code> is <span class="math inline">(V_A(t) + V_{PE}(t)) / V_P(t)</span>, where <span class="math inline">V_P(t)</span> is the sum of the variance components
+at age <span class="math inline">t</span>. The observed-scale rows are
+the same quantities for the counts themselves, at the median exposure,
+computed with QGglmm. <code><a href="../articles/latent-observed.html">vignette("latent-observed")</a></code> covers
+the choices behind them, and <code><a href="../articles/reading-output.html">vignette("reading-output")</a></code>
+goes through the rest of the printout.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span>, stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"VA"</span>, <span class="st">"h2"</span>, <span class="st">"rep"</span>, <span class="st">"h2_obs"</span>, <span class="st">"rep_obs"</span>, <span class="st">"rG_groups"</span><span class="op">)</span>,</span>
 <span>     colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>F <span class="op">=</span> <span class="st">"#C2185B"</span>, M <span class="op">=</span> <span class="st">"#1976D2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="rrQG_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="672"></p>
+<div class="figure">
+<p><img src="figures/rrQG-plot-1.png" alt="plot of chunk plot" width="672"></p>
+</div>
 <p>The numbers along the top of each panel are the individuals with
-records at each age. Cross-sex correlations are drawn only at ages where
-both sexes have records. The partition of phenotypic variance at one
-age:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span>, type <span class="op">=</span> <span class="st">"partition"</span>, age <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p><img src="rrQG_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="672"></p>
-<p>For ggplot2 figures, start from <code>as.data.frame(s)</code>: one
-row per statistic, sex and age, with the estimate, interval and
-<code>n</code>.</p>
-</div>
-<div class="section level3">
-<h3 id="the-coefficients-themselves">The coefficients themselves<a class="anchor" aria-label="anchor" href="#the-coefficients-themselves"></a>
-</h3>
-<p>Variances of the intercepts and slopes, and their correlations:
-within each sex between intercept and slope, and between the sexes for
-intercepts and for slopes, with posterior median, mode and HPD
-interval.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rr_coefficients.html">rr_coefficients</a></span><span class="op">(</span><span class="va">fit</span>, which <span class="op">=</span> <span class="st">"animal"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    structure                  parameter      median          mode         lower</span></span>
-<span><span class="co">#&gt; 1     animal           var[F:intercept]  0.16991681  0.1731381866  7.141454e-02</span></span>
-<span><span class="co">#&gt; 2     animal           var[M:intercept]  0.18890396  0.1813714429  6.931155e-02</span></span>
-<span><span class="co">#&gt; 3     animal                  var[F:L1]  0.09327327  0.0826727825  3.819351e-02</span></span>
-<span><span class="co">#&gt; 4     animal                  var[M:L1]  0.04084094  0.0006481419  2.278693e-07</span></span>
-<span><span class="co">#&gt; 5     animal r[F:intercept~M:intercept]  0.48838849  0.6092711573  5.186744e-02</span></span>
-<span><span class="co">#&gt; 6     animal        r[F:intercept~F:L1] -0.15543274 -0.1234767528 -5.688693e-01</span></span>
-<span><span class="co">#&gt; 7     animal        r[F:intercept~M:L1] -0.07528479 -0.0095046603 -7.343580e-01</span></span>
-<span><span class="co">#&gt; 8     animal        r[M:intercept~F:L1]  0.14499738  0.2419819501 -3.121156e-01</span></span>
-<span><span class="co">#&gt; 9     animal        r[M:intercept~M:L1]  0.32304500  0.4735832917 -2.902634e-01</span></span>
-<span><span class="co">#&gt; 10    animal               r[F:L1~M:L1]  0.10848684  0.0678751875 -4.841542e-01</span></span>
-<span><span class="co">#&gt;        upper       ess</span></span>
-<span><span class="co">#&gt; 1  0.3150441  97.62204</span></span>
-<span><span class="co">#&gt; 2  0.3417244  85.76627</span></span>
-<span><span class="co">#&gt; 3  0.1587419 148.41980</span></span>
-<span><span class="co">#&gt; 4  0.1058307  52.18751</span></span>
-<span><span class="co">#&gt; 5  0.8491599  33.75187</span></span>
-<span><span class="co">#&gt; 6  0.2220503  53.63817</span></span>
-<span><span class="co">#&gt; 7  0.5027347  45.68588</span></span>
-<span><span class="co">#&gt; 8  0.6133578  46.09113</span></span>
-<span><span class="co">#&gt; 9  0.8174301  52.91417</span></span>
-<span><span class="co">#&gt; 10 0.8276966  56.52607</span></span></code></pre></div>
-</div>
+records at each age.</p>
 </div>
 <div class="section level2">
-<h2 id="choosing-the-degree">Choosing the degree<a class="anchor" aria-label="anchor" href="#choosing-the-degree"></a>
+<h2 id="before-trusting-the-numbers">Before trusting the numbers<a class="anchor" aria-label="anchor" href="#before-trusting-the-numbers"></a>
 </h2>
-<p><code><a href="../reference/rr_age_models.html">rr_age_models()</a></code> refits the model for each combination of
-genetic and permanent-environment degree (and residual variances by age
-class with <code>age_breaks</code>) and ranks the fits by a DIC that
-integrates out the random effects. MCMCglmm’s own DIC conditions on the
-random effects and favours richer random regressions. This needs
-Gaussian traits.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gaussian_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">gaussian_data</span>, trait <span class="op">=</span> <span class="st">"y"</span>, pedigree <span class="op">=</span> <span class="va">ped</span>,</span>
-<span>                              age <span class="op">=</span> <span class="st">"age"</span>, repeated <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/rr_age_models.html">rr_age_models</a></span><span class="op">(</span><span class="va">gaussian_fit</span>, orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, permanent_orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, cores <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<p>A real analysis needs a longer chain, a check that it converged, a
+choice of polynomial degree, and a look at how much the prior
+contributes:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">...</span>, nitt <span class="op">=</span> <span class="fl">103000</span>, burnin <span class="op">=</span> <span class="fl">3000</span>, thin <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/rr_diagnostics.html">rr_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                       <span class="co"># ESS, autocorrelation, stationarity</span></span>
+<span><span class="fu"><a href="../reference/rr_gelman.html">rr_gelman</a></span><span class="op">(</span><span class="va">fit</span>, chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>     <span class="co"># chains from dispersed starts</span></span>
+<span><span class="fu"><a href="../reference/rr_age_models.html">rr_age_models</a></span><span class="op">(</span><span class="va">fit</span>, orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, permanent_orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/rr_prior_check.html">rr_prior_check</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                       <span class="co"># prior next to posterior</span></span>
+<span><span class="fu"><a href="../reference/rr_ppc.html">rr_ppc</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                               <span class="co"># does the model reproduce the data</span></span></code></pre></div>
+<p><code><a href="../articles/age-degree.html">vignette("age-degree")</a></code> and
+<code><a href="../articles/priors-convergence.html">vignette("priors-convergence")</a></code> show these on worked
+examples.</p>
 </div>
 <div class="section level2">
-<h2 id="checking-the-fit">Checking the fit<a class="anchor" aria-label="anchor" href="#checking-the-fit"></a>
+<h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
 </h2>
-<p>Effective sample sizes and autocorrelation, and whether the offset
-stayed at 1:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rr_diagnostics.html">rr_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 29 of 31 parameters have ESS below 400 or autocorrelation above 0.1; run a longer chain.</span></span>
-<span><span class="co">#&gt; Offset coefficient within 0.0036 of its fixed value.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Flagged parameters</span></span>
-<span><span class="co">#&gt;  part                                             parameter   ess autocorr</span></span>
-<span><span class="co">#&gt;   VCV                                   sexM:sexM:L1.animal  38.0    0.877</span></span>
-<span><span class="co">#&gt;   VCV                                   sexM:L1:sexM.animal  38.0    0.877</span></span>
-<span><span class="co">#&gt;   VCV                                sexF:L1:sexM:L1.animal  41.6    0.877</span></span>
-<span><span class="co">#&gt;   VCV                                sexM:L1:sexF:L1.animal  41.6    0.877</span></span>
-<span><span class="co">#&gt;   VCV                                   sexM:L1:sexF.animal  49.1    0.876</span></span>
-<span><span class="co">#&gt;   VCV                                   sexF:sexM:L1.animal  49.1    0.876</span></span>
-<span><span class="co">#&gt;   VCV at.level(sex, "M"):L1:at.level(sex, "M"):L1.permanent  49.2    0.829</span></span>
-<span><span class="co">#&gt;   VCV                                sexM:L1:sexM:L1.animal  52.2    0.800</span></span>
-<span><span class="co">#&gt;   VCV                                      sexF:sexM.animal  54.2    0.863</span></span>
-<span><span class="co">#&gt;   VCV                                      sexM:sexF.animal  54.2    0.863</span></span>
-<span><span class="co">#&gt;   VCV                                   sexM:sexF:L1.animal  54.3    0.885</span></span>
-<span><span class="co">#&gt;   VCV                                   sexF:L1:sexM.animal  54.3    0.885</span></span>
-<span><span class="co">#&gt;   VCV    at.level(sex, "M"):L1:at.level(sex, "M").permanent  55.9    0.836</span></span>
-<span><span class="co">#&gt;   VCV    at.level(sex, "M"):at.level(sex, "M"):L1.permanent  55.9    0.836</span></span>
-<span><span class="co">#&gt;   VCV                                   sexF:sexF:L1.animal  68.0    0.841</span></span>
-<span><span class="co">#&gt;   VCV                                   sexF:L1:sexF.animal  68.0    0.841</span></span>
-<span><span class="co">#&gt;   VCV                                      sexM:sexM.animal  85.8    0.791</span></span>
-<span><span class="co">#&gt;   VCV    at.level(sex, "F"):L1:at.level(sex, "F").permanent  86.7    0.784</span></span>
-<span><span class="co">#&gt;   VCV    at.level(sex, "F"):at.level(sex, "F"):L1.permanent  86.7    0.784</span></span>
-<span><span class="co">#&gt;   VCV at.level(sex, "F"):L1:at.level(sex, "F"):L1.permanent  95.4    0.795</span></span>
-<span><span class="co">#&gt;   VCV                                      sexF:sexF.animal  97.6    0.782</span></span>
-<span><span class="co">#&gt;   VCV       at.level(sex, "M"):at.level(sex, "M").permanent 107.5    0.746</span></span>
-<span><span class="co">#&gt;   VCV       at.level(sex, "F"):at.level(sex, "F").permanent 122.8    0.628</span></span>
-<span><span class="co">#&gt;   VCV                                sexF:L1:sexF:L1.animal 148.4    0.624</span></span>
-<span><span class="co">#&gt;   VCV           at.level(sex, "M"):at.level(sex, "M").units 208.5    0.604</span></span>
-<span><span class="co">#&gt;   VCV           at.level(sex, "F"):at.level(sex, "F").units 228.1    0.564</span></span>
-<span><span class="co">#&gt;   VCV                                             sample_id 303.6    0.111</span></span>
-<span><span class="co">#&gt;   Sol                                               sexM:L1 630.5    0.121</span></span>
-<span><span class="co">#&gt;   Sol                                               sexF:L1 793.1    0.115</span></span></code></pre></div>
-<p>Several chains from dispersed starting values, for the Gelman-Rubin
-statistic. MCMCglmm starts every chain from the same values by default,
-which makes R-hat look better than it is.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rr_gelman.html">rr_gelman</a></span><span class="op">(</span><span class="va">fit</span>, chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">g</span></span>
-<span><span class="fu"><a href="../reference/rrQG.html">rrQG</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">pooled</span><span class="op">)</span></span></code></pre></div>
-<p>Posterior predictive checks compare the data with data sets simulated
-from the fitted model. For counts, the maximum and upper quantiles show
-whether the residual (overdispersion) variance captures the tail:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ppc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rr_ppc.html">rr_ppc</a></span><span class="op">(</span><span class="va">fit</span>, n_sims <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">ppc</span></span>
-<span><span class="co">#&gt; Posterior predictive check, 100 replicate data sets</span></span>
-<span><span class="co">#&gt; p: share of replicates at least as large as the observed value; values near 0 or 1 flag misfit.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  trait statistic observed median lower upper    p</span></span>
-<span><span class="co">#&gt;      y      mean     9.49   9.93   8.4  12.4 0.69</span></span>
-<span><span class="co">#&gt;      y       var   130.78 178.23 112.9 333.1 0.86</span></span>
-<span><span class="co">#&gt;      y       max   104.00 176.00 106.4 469.5 0.98</span></span>
-<span><span class="co">#&gt;      y       q90    22.00  23.00  19.5  28.0 0.72</span></span>
-<span><span class="co">#&gt;      y       q95    32.05  33.00  27.0  41.0 0.52</span></span>
-<span><span class="co">#&gt;      y       q99    58.01  62.01  49.5  79.6 0.74</span></span>
-<span><span class="co">#&gt;      y     q99.9    82.80 124.31  91.7 176.6 0.99</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Seed: 205725537</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ppc</span>, statistic <span class="op">=</span> <span class="st">"max"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="rrQG_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="672"></p>
-<p>Prior against posterior, to see where the data say little. The
-default prior is parameter expanded (<code>prior = "px"</code>), with
-uniform priors on the correlations. <code>prior = "iw"</code> is the
-inverse-Wishart with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>d</mi><mo>−</mo><mn>1</mn><mo>+</mo><mn>0.002</mn></mrow><annotation encoding="application/x-tex">\nu = d - 1 + 0.002</annotation></semantics></math>,
-whose variances each have the familiar inverse-gamma(0.001, 0.001)
-prior. In simulations like this one it shrank the genetic correlation
-between the sexes toward zero (0.20 against a true 0.70 at the youngest
-age) and pushed small variances and repeatabilities up, so compare the
-two when the check flags the summaries you report.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rr_prior_check.html">rr_prior_check</a></span><span class="op">(</span><span class="va">fit</span>, n_draws <span class="op">=</span> <span class="fl">300</span>, ages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Prior ("px") and posterior, median [95% interval]</span></span>
-<span><span class="co">#&gt;  parameter                 prior                    posterior             </span></span>
-<span><span class="co">#&gt;  VA[F, age=1]              5.26 [0.191, 286]        0.361 [0.201, 0.581]  </span></span>
-<span><span class="co">#&gt;  VPE[F, age=1]             3.9 [0.0797, 189]        0.237 [0.109, 0.396]  </span></span>
-<span><span class="co">#&gt;  V_sample_id[F, age=1]     0.627 [0.00189, 42.3]    0.0544 [0.0274, 0.115]</span></span>
-<span><span class="co">#&gt;  VR[F, age=1]              1.32 [0.311, 31.8]       0.221 [0.176, 0.274]  </span></span>
-<span><span class="co">#&gt;  VP[F, age=1]              22.9 [3.92, 449]         0.88 [0.74, 1.07]     </span></span>
-<span><span class="co">#&gt;  h2[F, age=1]              0.342 [0.00607, 0.971]   0.409 [0.244, 0.578]  </span></span>
-<span><span class="co">#&gt;  rep[F, age=1]             0.831 [0.0822, 0.996]    0.682 [0.598, 0.76]   </span></span>
-<span><span class="co">#&gt;  share_sample_id[F, age=1] 0.0245 [2.76e-05, 0.634] 0.062 [0.0303, 0.126] </span></span>
-<span><span class="co">#&gt;  VA[M, age=1]              7.26 [0.171, 249]        0.189 [0.0693, 0.39]  </span></span>
-<span><span class="co">#&gt;  VPE[M, age=1]             3.12 [0.153, 134]        0.241 [0.102, 0.419]  </span></span>
-<span><span class="co">#&gt;  V_sample_id[M, age=1]     0.627 [0.00189, 42.3]    0.0544 [0.0274, 0.115]</span></span>
-<span><span class="co">#&gt;  VR[M, age=1]              1.57 [0.301, 37.1]       0.252 [0.202, 0.312]  </span></span>
-<span><span class="co">#&gt;  VP[M, age=1]              23.3 [3.84, 810]         0.753 [0.628, 0.912]  </span></span>
-<span><span class="co">#&gt;  h2[M, age=1]              0.404 [0.00801, 0.975]   0.252 [0.0929, 0.467] </span></span>
-<span><span class="co">#&gt;  rep[M, age=1]             0.822 [0.0759, 0.998]    0.589 [0.465, 0.685]  </span></span>
-<span><span class="co">#&gt;  share_sample_id[M, age=1] 0.0291 [2.21e-05, 0.729] 0.0715 [0.0372, 0.144]</span></span>
-<span><span class="co">#&gt;  VA[F, age=6]              6.6 [0.18, 394]          0.259 [0.105, 0.51]   </span></span>
-<span><span class="co">#&gt;  VPE[F, age=6]             4.57 [0.0645, 294]       0.331 [0.17, 0.53]    </span></span>
-<span><span class="co">#&gt;  V_sample_id[F, age=6]     0.627 [0.00189, 42.3]    0.0544 [0.0274, 0.115]</span></span>
-<span><span class="co">#&gt;  VR[F, age=6]              1.32 [0.311, 31.8]       0.221 [0.176, 0.274]  </span></span>
-<span><span class="co">#&gt;  VP[F, age=6]              25.6 [3.42, 905]         0.885 [0.734, 1.07]   </span></span>
-<span><span class="co">#&gt;  h2[F, age=6]              0.339 [0.00663, 0.979]   0.298 [0.128, 0.519]  </span></span>
-<span><span class="co">#&gt;  rep[F, age=6]             0.848 [0.124, 0.996]     0.684 [0.593, 0.76]   </span></span>
-<span><span class="co">#&gt;  share_sample_id[F, age=6] 0.0238 [3.74e-05, 0.586] 0.062 [0.0309, 0.127] </span></span>
-<span><span class="co">#&gt;  VA[M, age=6]              6.84 [0.171, 327]        0.319 [0.125, 0.644]  </span></span>
-<span><span class="co">#&gt;  VPE[M, age=6]             3.23 [0.148, 156]        0.262 [0.057, 0.517]  </span></span>
-<span><span class="co">#&gt;  V_sample_id[M, age=6]     0.627 [0.00189, 42.3]    0.0544 [0.0274, 0.115]</span></span>
-<span><span class="co">#&gt;  VR[M, age=6]              1.57 [0.301, 37.1]       0.252 [0.202, 0.312]  </span></span>
-<span><span class="co">#&gt;  VP[M, age=6]              23.5 [3.2, 666]          0.907 [0.756, 1.1]    </span></span>
-<span><span class="co">#&gt;  h2[M, age=6]              0.39 [0.00656, 0.975]    0.358 [0.149, 0.63]   </span></span>
-<span><span class="co">#&gt;  rep[M, age=6]             0.827 [0.0832, 0.996]    0.659 [0.556, 0.743]  </span></span>
-<span><span class="co">#&gt;  share_sample_id[M, age=6] 0.0266 [2.00e-05, 0.756] 0.0596 [0.0297, 0.124]</span></span>
-<span><span class="co">#&gt;  rG_age[F, age=1~6]        -0.199 [-0.999, 0.998]   0.106 [-0.411, 0.564] </span></span>
-<span><span class="co">#&gt;  rG_age[M, age=1~6]        -0.339 [-1, 0.997]       0.584 [-0.135, 0.999] </span></span>
-<span><span class="co">#&gt;  rG_groups[F~M, age=1]     -0.0371 [-0.945, 0.981]  0.311 [-0.171, 0.752] </span></span>
-<span><span class="co">#&gt;  rG_groups[F~M, age=6]     0.0038 [-0.963, 0.945]   0.406 [-0.0768, 0.838]</span></span>
-<span><span class="co">#&gt;  width_ratio flag</span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.35            </span></span>
-<span><span class="co">#&gt;  0.18            </span></span>
-<span><span class="co">#&gt;  0.15            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.39            </span></span>
-<span><span class="co">#&gt;  0.24            </span></span>
-<span><span class="co">#&gt;  0.15            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.40            </span></span>
-<span><span class="co">#&gt;  0.19            </span></span>
-<span><span class="co">#&gt;  0.16            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.00            </span></span>
-<span><span class="co">#&gt;  0.50            </span></span>
-<span><span class="co">#&gt;  0.21            </span></span>
-<span><span class="co">#&gt;  0.12            </span></span>
-<span><span class="co">#&gt;  0.49            </span></span>
-<span><span class="co">#&gt;  0.57        *   </span></span>
-<span><span class="co">#&gt;  0.48            </span></span>
-<span><span class="co">#&gt;  0.48            </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; * posterior interval wider than 0.5 of the prior's: the data say little here.</span></span>
-<span><span class="co">#&gt; Seed: 205725537</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="several-traits">Several traits<a class="anchor" aria-label="anchor" href="#several-traits"></a>
-</h2>
-<p>Give several traits and a family for each. Gaussian, Poisson and
-threshold traits can be mixed; missing values are allowed. The model
-estimates genetic, permanent-environment and residual covariances
-between the traits, and rrQG adds the genetic correlation between traits
-at each age (<code>rG_traits</code>). With an offset, it enters the
-Poisson traits only.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">dat</span>, trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"count"</span>, <span class="st">"mass"</span><span class="op">)</span>,</span>
-<span>                      family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"poisson"</span>, <span class="st">"gaussian"</span><span class="op">)</span>, pedigree <span class="op">=</span> <span class="va">ped</span>,</span>
-<span>                      offset <span class="op">=</span> <span class="st">"exposure"</span>, age <span class="op">=</span> <span class="st">"age"</span>, by <span class="op">=</span> <span class="st">"sex"</span>,</span>
-<span>                      repeated <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/rrQG.html">rrQG</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="from-an-mcmcglmm-script">From an MCMCglmm script<a class="anchor" aria-label="anchor" href="#from-an-mcmcglmm-script"></a>
-</h2>
-<p>A script such as</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">MCMCglmm</span><span class="op">(</span><span class="va">count</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">exposure</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>         random <span class="op">=</span> <span class="op">~</span> <span class="fu">us</span><span class="op">(</span><span class="va">sex</span> <span class="op">+</span> <span class="va">sex</span><span class="op">:</span><span class="va">age</span><span class="op">)</span><span class="op">:</span><span class="va">animal</span> <span class="op">+</span></span>
-<span>           <span class="fu">us</span><span class="op">(</span><span class="fu">at.level</span><span class="op">(</span><span class="va">sex</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu">at.level</span><span class="op">(</span><span class="va">sex</span>, <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="va">age</span><span class="op">)</span><span class="op">:</span><span class="va">pe</span> <span class="op">+</span></span>
-<span>           <span class="fu">us</span><span class="op">(</span><span class="fu">at.level</span><span class="op">(</span><span class="va">sex</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fu">at.level</span><span class="op">(</span><span class="va">sex</span>, <span class="fl">2</span><span class="op">)</span><span class="op">:</span><span class="va">age</span><span class="op">)</span><span class="op">:</span><span class="va">pe</span> <span class="op">+</span> <span class="va">sample_id</span>,</span>
-<span>         rcov <span class="op">=</span> <span class="op">~</span> <span class="fu">idh</span><span class="op">(</span><span class="va">sex</span><span class="op">)</span><span class="op">:</span><span class="va">units</span>, family <span class="op">=</span> <span class="st">"poisson"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
-<p>corresponds to</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">data</span>, trait <span class="op">=</span> <span class="st">"count"</span>, family <span class="op">=</span> <span class="st">"poisson"</span>,</span>
-<span>              offset <span class="op">=</span> <span class="st">"exposure"</span>, age <span class="op">=</span> <span class="st">"age"</span>, age_order <span class="op">=</span> <span class="fl">1</span>, by <span class="op">=</span> <span class="st">"sex"</span>,</span>
-<span>              repeated <span class="op">=</span> <span class="cn">TRUE</span>, random <span class="op">=</span> <span class="st">"sample_id"</span>, prior <span class="op">=</span> <span class="st">"px_wide"</span><span class="op">)</span></span></code></pre></div>
-<p><code>prior = "px_wide"</code> is close to a hand-written prior with
-<code>alpha.V = 1000</code> and <code>nu</code> equal to the dimension
-on every G term. A prior list written exactly as in the script
-(<code>list(G = ..., R = ...)</code>) can also be passed to
-<code>prior</code>, as long as its blocks match
-<code>fit$structures</code>. With a few thousand records the wide prior
-and the default <code>"px"</code> gave the same answers in simulation,
-but on its own the wide prior puts heritability near 0 or 1 and
-repeatability near 1, which shows in small data sets.</p>
-<p>with three differences: the offset is really in the model; the fixed
-age effect is a separate curve for each sex, in the same Legendre
-columns as the random part; and age is rescaled to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>
-before the polynomials are taken.</p>
+<p><code><a href="../articles/random-regression.html">vignette("random-regression")</a></code> explains Legendre
+polynomials, age scaling and <span class="math inline">V_A(t)</span>
+without fitting anything, and <code><a href="../articles/reading-output.html">vignette("reading-output")</a></code>
+goes through the output, the posterior draws and the plots. For
+particular models, see <code><a href="../articles/age-degree.html">vignette("age-degree")</a></code> on choosing
+the degrees, <code><a href="../articles/by-sex.html">vignette("by-sex")</a></code> on sex-specific curves,
+<code><a href="../articles/counts-offsets.html">vignette("counts-offsets")</a></code> on Poisson traits and exposures,
+<code><a href="../articles/latent-observed.html">vignette("latent-observed")</a></code> on observed-scale summaries and
+binary traits, <code><a href="../articles/several-traits.html">vignette("several-traits")</a></code> on joint models,
+and <code><a href="../articles/from-mcmcglmm.html">vignette("from-mcmcglmm")</a></code> on translating an existing
+script. <code><a href="../articles/priors-convergence.html">vignette("priors-convergence")</a></code> and
+<code><a href="../articles/troubleshooting.html">vignette("troubleshooting")</a></code> cover the checks and the
+messages.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

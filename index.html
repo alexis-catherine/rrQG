@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Random Regression Animal Models for Quantitative Genetics • rrQG</title>
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>rrQG: random regression animal models for quantitative genetics • rrQG</title>
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="katex-auto.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Random Regression Animal Models for Quantitative Genetics">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="rrQG: random regression animal models for quantitative genetics">
 <meta name="description" content="Fits animal models with random regressions on age using MCMCglmm (Hadfield 2010 &lt;doi:10.18637/jss.v033.i02&gt;): additive genetic and permanent-environment values follow normalised Legendre polynomials in age (Kirkpatrick et al. 1990 &lt;doi:10.1093/genetics/124.4.979&gt;), optionally with separate curves and cross-sex genetic covariances for each sex. Reports additive genetic variance, heritability and repeatability as functions of age, genetic correlations across ages and between sexes, and compares polynomial degrees with a DIC that integrates out the random effects. Poisson traits can include an offset (exposure), and Poisson and binary threshold traits are reported on the observed scale with QGglmm (de Villemereuil et al. 2016 &lt;doi:10.1534/genetics.115.186536&gt;). Also simulates pedigrees and longitudinal phenotypes with known parameters.">
 <meta property="og:description" content="Fits animal models with random regressions on age using MCMCglmm (Hadfield 2010 &lt;doi:10.18637/jss.v033.i02&gt;): additive genetic and permanent-environment values follow normalised Legendre polynomials in age (Kirkpatrick et al. 1990 &lt;doi:10.1093/genetics/124.4.979&gt;), optionally with separate curves and cross-sex genetic covariances for each sex. Reports additive genetic variance, heritability and repeatability as functions of age, genetic correlations across ages and between sexes, and compares polynomial degrees with a DIC that integrates out the random effects. Poisson traits can include an offset (exposure), and Poisson and binary threshold traits are reported on the observed scale with QGglmm (de Villemereuil et al. 2016 &lt;doi:10.1534/genetics.115.186536&gt;). Also simulates pedigrees and longitudinal phenotypes with known parameters.">
 </head>
@@ -32,11 +33,31 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/rrQG.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/random-regression.html">Random regression on age</a></li>
+    <li><a class="dropdown-item" href="articles/reading-output.html">Reading the output</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Modelling</h6></li>
+    <li><a class="dropdown-item" href="articles/age-degree.html">Choosing the age degree</a></li>
+    <li><a class="dropdown-item" href="articles/by-sex.html">Sex-specific curves</a></li>
+    <li><a class="dropdown-item" href="articles/counts-offsets.html">Counts and offsets</a></li>
+    <li><a class="dropdown-item" href="articles/latent-observed.html">Latent and observed scales</a></li>
+    <li><a class="dropdown-item" href="articles/several-traits.html">Several traits</a></li>
+    <li><a class="dropdown-item" href="articles/from-mcmcglmm.html">From an MCMCglmm script</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Doing it well</h6></li>
+    <li><a class="dropdown-item" href="articles/priors-convergence.html">Priors and convergence</a></li>
+    <li><a class="dropdown-item" href="articles/troubleshooting.html">Troubleshooting</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/alexis-catherine/rrQG/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -56,22 +77,23 @@
 <li>extra random effects such as a sample or batch, with the choice of keeping them in the phenotypic variance or not;</li>
 <li>fixed effects in or out of the variance used for h2 and repeatability, side by side and labelled;</li>
 <li>ages binned into classes (<code>age_bin</code>), age classes for the residual, and choice of polynomial degree by marginal DIC (<code><a href="reference/rr_age_models.html">rr_age_models()</a></code>);</li>
+<li>a baseline with age in the fixed effects only (<code><a href="reference/fit_age_baseline.html">fit_age_baseline()</a></code>), to check with <code><a href="reference/rr_compare_models.html">rr_compare_models()</a></code> that a random regression is worth having;</li>
 <li>a pedigree, a relationship matrix (GRM) or a phylogeny.</li>
 </ul>
-<p>Checks: <code><a href="reference/rr_diagnostics.html">rr_diagnostics()</a></code> (ESS, autocorrelation), <code><a href="reference/rr_gelman.html">rr_gelman()</a></code> (chains from dispersed starting values), <code><a href="reference/rr_ppc.html">rr_ppc()</a></code> (posterior predictive checks that use each record’s own exposure) and <code><a href="reference/rr_prior_check.html">rr_prior_check()</a></code> (prior next to posterior).</p>
+<p>Checks: <code><a href="reference/rr_diagnostics.html">rr_diagnostics()</a></code> (ESS, autocorrelation, Heidelberger-Welch), <code><a href="reference/rr_gelman.html">rr_gelman()</a></code> (chains from dispersed starting values), <code><a href="reference/rr_ppc.html">rr_ppc()</a></code> (posterior predictive checks that use each record’s own exposure) and <code><a href="reference/rr_prior_check.html">rr_prior_check()</a></code> (prior next to posterior).</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_local</span><span class="op">(</span><span class="st">"rrQG.zip"</span><span class="op">)</span>   <span class="co"># or the unzipped folder</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"alexis-catherine/rrQG"</span><span class="op">)</span></span></code></pre></div>
 <p>QGglmm is needed for observed-scale summaries: <code>install.packages("QGglmm")</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://alexisgarretson.com/rrQG/">rrQG</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://alexisgarretson.com/rrQG/">rrQG</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ped</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/simulate_pedigree.html">simulate_pedigree</a></span><span class="op">(</span>n_gen <span class="op">=</span> <span class="fl">3</span>, n_per_gen <span class="op">=</span> <span class="fl">300</span>, n_sires <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">VA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span>   <span class="co"># F, M, F:slope, M:slope</span></span>
@@ -85,7 +107,7 @@
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rrQG.html">rrQG</a></span><span class="op">(</span><span class="va">fit</span>, ages <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, fixed_variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exclude"</span>, <span class="st">"include"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p>The vignette (<code><a href="articles/rrQG.html">vignette("rrQG")</a></code>) goes through a sex-specific Poisson model step by step and shows how an MCMCglmm model written by hand maps to the arguments here.</p>
+<p><code><a href="articles/rrQG.html">vignette("rrQG")</a></code> goes through a sex-specific Poisson model step by step. The other articles, also at <a href="https://alexisgarretson.com/rrQG/" class="uri">https://alexisgarretson.com/rrQG/</a>, cover the random regression model itself, choosing the polynomial degrees, sex-specific curves, counts and offsets, latent and observed scales, joint models, translating an MCMCglmm script, priors and convergence, and troubleshooting.</p>
 </div>
 <div class="section level2">
 <h2 id="possible-future-additions">Possible future additions<a class="anchor" aria-label="anchor" href="#possible-future-additions"></a>
@@ -98,7 +120,15 @@
 </ul>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="license">
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/alexis-catherine/rrQG/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/alexis-catherine/rrQG/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
+<div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li>GPL (&gt;= 2)</li>

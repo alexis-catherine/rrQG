@@ -24,17 +24,22 @@ observed scale (QGglmm). It handles
   side by side and labelled;
 - ages binned into classes (`age_bin`), age classes for the residual,
   and choice of polynomial degree by marginal DIC
-  ([`rr_age_models()`](http://alexisgarretson.com/rrQG/reference/rr_age_models.md));
+  ([`rr_age_models()`](https://alexisgarretson.com/rrQG/reference/rr_age_models.md));
+- a baseline with age in the fixed effects only
+  ([`fit_age_baseline()`](https://alexisgarretson.com/rrQG/reference/fit_age_baseline.md)),
+  to check with
+  [`rr_compare_models()`](https://alexisgarretson.com/rrQG/reference/rr_compare_models.md)
+  that a random regression is worth having;
 - a pedigree, a relationship matrix (GRM) or a phylogeny.
 
 Checks:
-[`rr_diagnostics()`](http://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
-(ESS, autocorrelation),
-[`rr_gelman()`](http://alexisgarretson.com/rrQG/reference/rr_gelman.md)
+[`rr_diagnostics()`](https://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
+(ESS, autocorrelation, Heidelberger-Welch),
+[`rr_gelman()`](https://alexisgarretson.com/rrQG/reference/rr_gelman.md)
 (chains from dispersed starting values),
-[`rr_ppc()`](http://alexisgarretson.com/rrQG/reference/rr_ppc.md)
+[`rr_ppc()`](https://alexisgarretson.com/rrQG/reference/rr_ppc.md)
 (posterior predictive checks that use each record’s own exposure) and
-[`rr_prior_check()`](http://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
+[`rr_prior_check()`](https://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
 (prior next to posterior).
 
 ## Installation
@@ -42,7 +47,7 @@ Checks:
 ``` r
 
 # install.packages("remotes")
-remotes::install_local("rrQG.zip")   # or the unzipped folder
+remotes::install_github("alexis-catherine/rrQG")
 ```
 
 QGglmm is needed for observed-scale summaries:
@@ -68,10 +73,13 @@ res
 plot(res)
 ```
 
-The vignette
-([`vignette("rrQG")`](http://alexisgarretson.com/rrQG/articles/rrQG.md))
-goes through a sex-specific Poisson model step by step and shows how an
-MCMCglmm model written by hand maps to the arguments here.
+[`vignette("rrQG")`](https://alexisgarretson.com/rrQG/articles/rrQG.md)
+goes through a sex-specific Poisson model step by step. The other
+articles, also at <https://alexisgarretson.com/rrQG/>, cover the random
+regression model itself, choosing the polynomial degrees, sex-specific
+curves, counts and offsets, latent and observed scales, joint models,
+translating an MCMCglmm script, priors and convergence, and
+troubleshooting.
 
 ## Possible future additions
 
@@ -83,41 +91,95 @@ MCMCglmm model written by hand maps to the arguments here.
 
 # Package index
 
-## All functions
+## Fit a model
 
-- [`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
+Fit an animal model with genetic and permanent-environment curves over
+age, for one or more Gaussian, Poisson or binary traits, and choose the
+polynomial degrees.
+
+- [`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
   : Fit a random regression animal model
-- [`plot(`*`<rrQG_summary>`*`)`](http://alexisgarretson.com/rrQG/reference/plot.rrQG_summary.md)
-  : Plot heritability, repeatability and variances by age
-- [`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md) :
-  Heritability, repeatability and genetic correlations by age
-- [`rr_age_models()`](http://alexisgarretson.com/rrQG/reference/rr_age_models.md)
+- [`fit_age_baseline()`](https://alexisgarretson.com/rrQG/reference/fit_age_baseline.md)
+  : Fit an animal model with age as a fixed effect only
+- [`rr_age_models()`](https://alexisgarretson.com/rrQG/reference/rr_age_models.md)
   : Compare random regression models of different degree
-- [`rr_coefficients()`](http://alexisgarretson.com/rrQG/reference/rr_coefficients.md)
-  : Variances and correlations of the random regression coefficients
-- [`rr_diagnostics()`](http://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
-  : Convergence diagnostics of a fit
-- [`rr_gelman()`](http://alexisgarretson.com/rrQG/reference/rr_gelman.md)
-  : Gelman-Rubin convergence check with several chains
-- [`rr_posterior()`](http://alexisgarretson.com/rrQG/reference/rr_posterior.md)
+- [`rr_compare_models()`](https://alexisgarretson.com/rrQG/reference/rr_compare_models.md)
+  : Compare fitted models by marginal DIC
+
+## Results
+
+Variances, heritability, repeatability and genetic correlations by age,
+on the latent and observed scales.
+
+- [`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md) :
+  Heritability, repeatability and genetic correlations by age
+- [`rr_posterior()`](https://alexisgarretson.com/rrQG/reference/rr_posterior.md)
   : Posterior distribution of heritability, repeatability and
   correlations
-- [`rr_ppc()`](http://alexisgarretson.com/rrQG/reference/rr_ppc.md) :
-  Posterior predictive checks
-- [`rr_prior_check()`](http://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
-  : Compare prior and posterior of the main summaries
-- [`simulate_pedigree()`](http://alexisgarretson.com/rrQG/reference/simulate_pedigree.md)
-  : Simulate a pedigree
-- [`simulate_rr()`](http://alexisgarretson.com/rrQG/reference/simulate_rr.md)
-  : Simulate longitudinal records with known genetic parameters
-- [`summary(`*`<rr_animal>`*`)`](http://alexisgarretson.com/rrQG/reference/summary.rr_animal.md)
+- [`rr_coefficients()`](https://alexisgarretson.com/rrQG/reference/rr_coefficients.md)
+  : Variances and correlations of the random regression coefficients
+- [`summary(`*`<rr_animal>`*`)`](https://alexisgarretson.com/rrQG/reference/summary.rr_animal.md)
   : MCMCglmm summary of a random regression fit
-- [`tidy.rrQG_summary()`](http://alexisgarretson.com/rrQG/reference/tidy.rrQG_summary.md)
+- [`plot(`*`<rrQG_summary>`*`)`](https://alexisgarretson.com/rrQG/reference/plot.rrQG_summary.md)
+  : Plot heritability, repeatability and variances by age
+- [`tidy.rrQG_summary()`](https://alexisgarretson.com/rrQG/reference/tidy.rrQG_summary.md)
   : Tidy an rrQG summary
+
+## Checks
+
+Convergence, the influence of the prior, and the fit to the data.
+
+- [`rr_diagnostics()`](https://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
+  : Convergence diagnostics of a fit
+- [`rr_gelman()`](https://alexisgarretson.com/rrQG/reference/rr_gelman.md)
+  : Gelman-Rubin convergence check with several chains
+- [`rr_prior_check()`](https://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
+  : Compare prior and posterior of the main summaries
+- [`rr_ppc()`](https://alexisgarretson.com/rrQG/reference/rr_ppc.md) :
+  Posterior predictive checks
+
+## Simulation
+
+Simulate pedigrees and longitudinal records with known parameters.
+
+- [`simulate_pedigree()`](https://alexisgarretson.com/rrQG/reference/simulate_pedigree.md)
+  : Simulate a pedigree
+- [`simulate_rr()`](https://alexisgarretson.com/rrQG/reference/simulate_rr.md)
+  : Simulate longitudinal records with known genetic parameters
+
+## Package
+
+- [`rrQG-package`](https://alexisgarretson.com/rrQG/reference/rrQG-package.md)
+  : rrQG: random regression animal models
 
 # Articles
 
-### All vignettes
+### Start here
 
 - [Get started with
-  rrQG](http://alexisgarretson.com/rrQG/articles/rrQG.md):
+  rrQG](https://alexisgarretson.com/rrQG/articles/rrQG.md):
+- [Random regression on
+  age](https://alexisgarretson.com/rrQG/articles/random-regression.md):
+- [Reading the
+  output](https://alexisgarretson.com/rrQG/articles/reading-output.md):
+
+### Modelling
+
+- [Choosing the age
+  degree](https://alexisgarretson.com/rrQG/articles/age-degree.md):
+- [Sex-specific
+  curves](https://alexisgarretson.com/rrQG/articles/by-sex.md):
+- [Counts and
+  offsets](https://alexisgarretson.com/rrQG/articles/counts-offsets.md):
+- [Latent and observed
+  scales](https://alexisgarretson.com/rrQG/articles/latent-observed.md):
+- [Several
+  traits](https://alexisgarretson.com/rrQG/articles/several-traits.md):
+- [From an MCMCglmm
+  script](https://alexisgarretson.com/rrQG/articles/from-mcmcglmm.md):
+
+### Doing it well
+
+- [Priors and
+  convergence](https://alexisgarretson.com/rrQG/articles/priors-convergence.md):
+- [Troubleshooting](https://alexisgarretson.com/rrQG/articles/troubleshooting.md):

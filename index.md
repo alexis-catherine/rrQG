@@ -24,17 +24,22 @@ observed scale (QGglmm). It handles
   side by side and labelled;
 - ages binned into classes (`age_bin`), age classes for the residual,
   and choice of polynomial degree by marginal DIC
-  ([`rr_age_models()`](http://alexisgarretson.com/rrQG/reference/rr_age_models.md));
+  ([`rr_age_models()`](https://alexisgarretson.com/rrQG/reference/rr_age_models.md));
+- a baseline with age in the fixed effects only
+  ([`fit_age_baseline()`](https://alexisgarretson.com/rrQG/reference/fit_age_baseline.md)),
+  to check with
+  [`rr_compare_models()`](https://alexisgarretson.com/rrQG/reference/rr_compare_models.md)
+  that a random regression is worth having;
 - a pedigree, a relationship matrix (GRM) or a phylogeny.
 
 Checks:
-[`rr_diagnostics()`](http://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
-(ESS, autocorrelation),
-[`rr_gelman()`](http://alexisgarretson.com/rrQG/reference/rr_gelman.md)
+[`rr_diagnostics()`](https://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
+(ESS, autocorrelation, Heidelberger-Welch),
+[`rr_gelman()`](https://alexisgarretson.com/rrQG/reference/rr_gelman.md)
 (chains from dispersed starting values),
-[`rr_ppc()`](http://alexisgarretson.com/rrQG/reference/rr_ppc.md)
+[`rr_ppc()`](https://alexisgarretson.com/rrQG/reference/rr_ppc.md)
 (posterior predictive checks that use each record’s own exposure) and
-[`rr_prior_check()`](http://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
+[`rr_prior_check()`](https://alexisgarretson.com/rrQG/reference/rr_prior_check.md)
 (prior next to posterior).
 
 ## Installation
@@ -42,7 +47,7 @@ Checks:
 ``` r
 
 # install.packages("remotes")
-remotes::install_local("rrQG.zip")   # or the unzipped folder
+remotes::install_github("alexis-catherine/rrQG")
 ```
 
 QGglmm is needed for observed-scale summaries:
@@ -68,10 +73,13 @@ res
 plot(res)
 ```
 
-The vignette
-([`vignette("rrQG")`](http://alexisgarretson.com/rrQG/articles/rrQG.md))
-goes through a sex-specific Poisson model step by step and shows how an
-MCMCglmm model written by hand maps to the arguments here.
+[`vignette("rrQG")`](https://alexisgarretson.com/rrQG/articles/rrQG.md)
+goes through a sex-specific Poisson model step by step. The other
+articles, also at <https://alexisgarretson.com/rrQG/>, cover the random
+regression model itself, choosing the polynomial degrees, sex-specific
+curves, counts and offsets, latent and observed scales, joint models,
+translating an MCMCglmm script, priors and convergence, and
+troubleshooting.
 
 ## Possible future additions
 

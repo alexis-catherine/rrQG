@@ -2,8 +2,18 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  age-degree: age-degree.html
+  by-sex: by-sex.html
+  counts-offsets: counts-offsets.html
+  from-mcmcglmm: from-mcmcglmm.html
+  latent-observed: latent-observed.html
+  priors-convergence: priors-convergence.html
+  random-regression: random-regression.html
+  reading-output: reading-output.html
   rrQG: rrQG.html
-last_built: 2026-12-16T23:05Z
+  several-traits: several-traits.html
+  troubleshooting: troubleshooting.html
+last_built: 2026-12-18T20:12Z
 urls:
-  reference: http://alexisgarretson.com/rrQG/reference
-  article: http://alexisgarretson.com/rrQG/articles
+  reference: https://alexisgarretson.com/rrQG/reference
+  article: https://alexisgarretson.com/rrQG/articles

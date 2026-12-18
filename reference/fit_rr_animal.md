@@ -34,7 +34,7 @@ fit_rr_animal(
   nitt = 13000,
   burnin = 3000,
   thin = 10,
-  progress = interactive(),
+  progress = interactive() && !isTRUE(getOption("knitr.in.progress")),
   verbose = FALSE,
   ...
 )
@@ -159,7 +159,7 @@ fit_rr_animal(
   matters more in small data sets than `"px"` does. All use a scale of
   half the trait variance (1 on the latent scale of Poisson and
   threshold traits). Compare priors with
-  [`rr_prior_check()`](http://alexisgarretson.com/rrQG/reference/rr_prior_check.md).
+  [`rr_prior_check()`](https://alexisgarretson.com/rrQG/reference/rr_prior_check.md).
   A list with elements `G` and `R`, written as for
   [`MCMCglmm::MCMCglmm()`](https://rdrr.io/pkg/MCMCglmm/man/MCMCglmm.html),
   is used as given; its blocks must match the model's terms (see
@@ -173,7 +173,8 @@ fit_rr_animal(
 - progress:
 
   Show a progress bar? Runs the chain in a background process and needs
-  'callr' and 'cli'. Results are the same.
+  'callr' and 'cli'. Results are the same. Off by default while knitr
+  runs, so the bar stays out of knitted documents.
 
 - verbose:
 
@@ -196,11 +197,11 @@ used to refit, and the `call`.
 Age is rescaled to \[-1, 1\] over the observed range and the random
 regression uses normalised Legendre polynomials of that rescaled age.
 The fixed mean curve uses the same columns.
-[`vignette("rrQG")`](http://alexisgarretson.com/rrQG/articles/rrQG.md)
+[`vignette("rrQG")`](https://alexisgarretson.com/rrQG/articles/rrQG.md)
 shows the MCMCglmm formulas that each option produces.
 
 The default chain is for a first look only; check convergence with
-[`rr_diagnostics()`](http://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
+[`rr_diagnostics()`](https://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
 and run longer chains for results.
 
 ## References
@@ -216,11 +217,11 @@ selection and evolution of growth trajectories. Genetics 124:979-993.
 
 ## See also
 
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md) for the
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md) for the
 results,
-[`rr_age_models()`](http://alexisgarretson.com/rrQG/reference/rr_age_models.md)
+[`rr_age_models()`](https://alexisgarretson.com/rrQG/reference/rr_age_models.md)
 to choose the polynomial degrees,
-[`rr_diagnostics()`](http://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
+[`rr_diagnostics()`](https://alexisgarretson.com/rrQG/reference/rr_diagnostics.md)
 for convergence.
 
 ## Examples

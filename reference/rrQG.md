@@ -1,10 +1,10 @@
 # Heritability, repeatability and genetic correlations by age
 
 The main results of a
-[`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
+[`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
 fit: posterior median (or mode), highest posterior density interval and
 effective sample size of every summary from
-[`rr_posterior()`](http://alexisgarretson.com/rrQG/reference/rr_posterior.md).
+[`rr_posterior()`](https://alexisgarretson.com/rrQG/reference/rr_posterior.md).
 
 ## Usage
 
@@ -30,7 +30,7 @@ rrQG(fit, prob = 0.95, estimate = c("median", "mode"), ...)
 - ...:
 
   Passed to
-  [`rr_posterior()`](http://alexisgarretson.com/rrQG/reference/rr_posterior.md),
+  [`rr_posterior()`](https://alexisgarretson.com/rrQG/reference/rr_posterior.md),
   for example `ages`, `fixed_variance`, `at`, `exposure` or
   `random_variance`.
 
@@ -59,8 +59,8 @@ and `rG_traits` between traits at each age.
 
 ## See also
 
-[`plot.rrQG_summary()`](http://alexisgarretson.com/rrQG/reference/plot.rrQG_summary.md),
-[`vignette("rrQG")`](http://alexisgarretson.com/rrQG/articles/rrQG.md).
+[`plot.rrQG_summary()`](https://alexisgarretson.com/rrQG/reference/plot.rrQG_summary.md),
+[`vignette("rrQG")`](https://alexisgarretson.com/rrQG/articles/rrQG.md).
 
 ## Examples
 

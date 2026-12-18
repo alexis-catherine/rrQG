@@ -58,7 +58,7 @@ first chain's posterior mean covariance matrices with variances scaled
 by a random factor between `1 / disperse` and `disperse` and
 correlations moved halfway toward a random correlation matrix. The
 chains are pooled into one fit, `pooled`, which
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md) accepts.
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md) accepts.
 
 ## References
 

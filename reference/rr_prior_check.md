@@ -2,13 +2,13 @@
 
 Draws covariance matrices from the prior of a fit, turns them into the
 same latent-scale summaries as
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md)
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md)
 (variances, heritability, repeatability, genetic correlations at each
 age), and sets the prior and posterior intervals side by side. Where the
 posterior interval is not much narrower than the prior one, the data say
 little and the estimate mostly reflects the prior; try another `prior`
 in
-[`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
+[`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
 and compare.
 
 ## Usage
@@ -39,7 +39,7 @@ rr_prior_check(fit, n_draws = 1000, width_max = 0.5, seed = NULL, ...)
 - ...:
 
   Passed to
-  [`rr_posterior()`](http://alexisgarretson.com/rrQG/reference/rr_posterior.md),
+  [`rr_posterior()`](https://alexisgarretson.com/rrQG/reference/rr_posterior.md),
   such as `ages`.
 
 ## Value

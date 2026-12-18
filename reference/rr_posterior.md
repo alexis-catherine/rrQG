@@ -1,10 +1,10 @@
 # Posterior distribution of heritability, repeatability and correlations
 
 Computes every summary reported by
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md) for each
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md) for each
 posterior draw of a
-[`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
-model. [`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md)
+[`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)
+model. [`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md)
 lists the summaries.
 
 ## Usage
@@ -121,7 +121,7 @@ mixed models. Genetics 204:1281-1294.
 
 ## See also
 
-[`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md).
+[`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md).
 
 ## Examples
 

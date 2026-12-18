@@ -29,7 +29,7 @@ plot(
 - x:
 
   An `rrQG_summary` from
-  [`rrQG()`](http://alexisgarretson.com/rrQG/reference/rrQG.md).
+  [`rrQG()`](https://alexisgarretson.com/rrQG/reference/rrQG.md).
 
 - type:
 

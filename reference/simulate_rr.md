@@ -4,7 +4,7 @@ Each individual in `pedigree` gets `n_records` records at distinct ages
 drawn from `ages`. The latent value of a record is the mean curve plus
 genetic and permanent-environment curves (Legendre polynomials in age,
 as in
-[`fit_rr_animal()`](http://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)),
+[`fit_rr_animal()`](https://alexisgarretson.com/rrQG/reference/fit_rr_animal.md)),
 extra random effects and a residual. Poisson traits are counts with that
 log mean (plus log exposure); threshold traits are 1 when it is above
 zero.
