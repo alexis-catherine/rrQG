@@ -68,8 +68,8 @@ articles:
   - '`latent-observed`'
   - '`several-traits`'
   - '`from-mcmcglmm`'
-- title: Doing it well
-  navbar: Doing it well
+- title: Things to think about
+  navbar: Things to think about
   contents:
   - '`priors-convergence`'
   - troubleshooting
