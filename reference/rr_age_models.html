@@ -146,21 +146,21 @@ non-Gaussian trait cannot be compared.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># Tiny chains and few draws, so the example runs in seconds; use the</span></span></span>
+<span class="r-in"><span><span class="co"># defaults for real data.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ped</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_pedigree.html">simulate_pedigree</a></span><span class="op">(</span>n_gen <span class="op">=</span> <span class="fl">2</span>, n_per_gen <span class="op">=</span> <span class="fl">150</span>, n_sires <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ped</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_pedigree.html">simulate_pedigree</a></span><span class="op">(</span>n_gen <span class="op">=</span> <span class="fl">2</span>, n_per_gen <span class="op">=</span> <span class="fl">100</span>, n_sires <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_rr.html">simulate_rr</a></span><span class="op">(</span><span class="va">ped</span>, n_records <span class="op">=</span> <span class="fl">3</span>, ages <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, VPE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fit_rr_animal.html">fit_rr_animal</a></span><span class="op">(</span><span class="va">dat</span>, trait <span class="op">=</span> <span class="st">"y"</span>, pedigree <span class="op">=</span> <span class="va">ped</span>, age <span class="op">=</span> <span class="st">"age"</span>,</span></span>
-<span class="r-in"><span>                     repeated <span class="op">=</span> <span class="cn">TRUE</span>, nitt <span class="op">=</span> <span class="fl">3000</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, thin <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">rr_age_models</span><span class="op">(</span><span class="va">fit</span>, orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, permanent_orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                     repeated <span class="op">=</span> <span class="cn">TRUE</span>, nitt <span class="op">=</span> <span class="fl">1500</span>, burnin <span class="op">=</span> <span class="fl">500</span>, thin <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">rr_age_models</span><span class="op">(</span><span class="va">fit</span>, orders <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, permanent_orders <span class="op">=</span> <span class="fl">0</span>, n_draws <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Random regression models ranked by marginal DIC (mean curve of degree 1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  genetic permanent residual n_par    DIC  pD dDIC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1         1      one     7 3571.7 7.4  0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        1         0      one     5 3574.0 6.1  2.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        0         1      one     5 3582.8 6.3 11.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        0         0      one     3 3631.0 4.5 59.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1         0      one     5 2401.9 7.0  0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0         0      one     3 2422.6 4.7 20.7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Seed: 1076847753</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Seed: 1714231503</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

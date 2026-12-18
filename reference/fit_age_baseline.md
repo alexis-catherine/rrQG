@@ -149,14 +149,14 @@ dat <- simulate_rr(ped, n_records = 3, ages = 1:4, VPE = 0.2,
                    family = "poisson", exposure = c(1, 10))
 base <- fit_age_baseline(dat, trait = "y", pedigree = ped, age = "age",
                          family = "poisson", offset = "exposure",
-                         nitt = 2000, burnin = 500, thin = 5)
+                         nitt = 1500, burnin = 500, thin = 5)
 base
 #> Animal model for `y` (Poisson, log link), fitted with MCMCglmm
 #>   Records: 900 on 300 individuals
 #>   Age `age` in the fixed effects only: linear curve; one genetic and one permanent-environment value per individual
 #>   Offset: log(`exposure`)
 #>   Variance components: animal, permanent, units
-#>   Posterior draws kept: 300
+#>   Posterior draws kept: 200
 rrQG(base)
 #> Animal model for `y` (Poisson, log link): posterior median [95% HPD interval]
 #> Conditional on fixed effects: latent mean set to the records' average fixed-effect prediction.
@@ -164,28 +164,28 @@ rrQG(base)
 #> Latent scale of Poisson traits is the log scale, of threshold traits the probit scale; genetic correlations are the same on both scales.
 #> 
 #> Latent scale
-#>         n   VA                  VP                h2                  
-#> age = 1 222 0.329 [0.107, 0.58] 1.12 [0.988, 1.3] 0.291 [0.0912, 0.46]
-#> age = 2 226 0.329 [0.107, 0.58] 1.12 [0.988, 1.3] 0.291 [0.0912, 0.46]
-#> age = 3 232 0.329 [0.107, 0.58] 1.12 [0.988, 1.3] 0.291 [0.0912, 0.46]
-#> age = 4 220 0.329 [0.107, 0.58] 1.12 [0.988, 1.3] 0.291 [0.0912, 0.46]
-#>         rep                 
-#> age = 1 0.438 [0.349, 0.513]
-#> age = 2 0.438 [0.349, 0.513]
-#> age = 3 0.438 [0.349, 0.513]
-#> age = 4 0.438 [0.349, 0.513]
+#>         n   VA                    VP                 h2                   
+#> age = 1 222 0.305 [0.0734, 0.551] 1.11 [0.963, 1.28] 0.272 [0.0698, 0.452]
+#> age = 2 226 0.305 [0.0734, 0.551] 1.11 [0.963, 1.28] 0.272 [0.0698, 0.452]
+#> age = 3 232 0.305 [0.0734, 0.551] 1.11 [0.963, 1.28] 0.272 [0.0698, 0.452]
+#> age = 4 220 0.305 [0.0734, 0.551] 1.11 [0.963, 1.28] 0.272 [0.0698, 0.452]
+#>         rep                
+#> age = 1 0.438 [0.356, 0.52]
+#> age = 2 0.438 [0.356, 0.52]
+#> age = 3 0.438 [0.356, 0.52]
+#> age = 4 0.438 [0.356, 0.52]
 #> 
 #> Observed scale
 #>         n   mean_obs          VA_obs            h2_obs               
-#> age = 1 222 8.71 [6.99, 10]   24.1 [5.59, 50.3] 0.148 [0.0559, 0.234]
-#> age = 2 226 9.65 [8.01, 11.2] 29.5 [5.72, 61.5] 0.149 [0.0564, 0.234]
-#> age = 3 232 10.7 [8.61, 12.4] 35.8 [6.72, 74.8] 0.15 [0.0567, 0.235] 
-#> age = 4 220 11.8 [9.53, 13.9] 43.5 [8.03, 92.1] 0.151 [0.0569, 0.236]
+#> age = 1 222 8.63 [6.99, 9.98] 22.1 [4.22, 49.3] 0.139 [0.0483, 0.233]
+#> age = 2 226 9.59 [8.02, 11.3] 27 [5.72, 61.5]   0.14 [0.0459, 0.231] 
+#> age = 3 232 10.6 [8.33, 12.2] 33.2 [6.72, 74.3] 0.141 [0.0461, 0.232]
+#> age = 4 220 11.8 [9.53, 14.2] 40.5 [8.48, 92.1] 0.141 [0.0489, 0.235]
 #>         rep_obs             
-#> age = 1 0.289 [0.222, 0.346]
+#> age = 1 0.288 [0.222, 0.346]
 #> age = 2 0.29 [0.232, 0.357] 
-#> age = 3 0.291 [0.233, 0.358]
-#> age = 4 0.292 [0.234, 0.359]
+#> age = 3 0.292 [0.233, 0.358]
+#> age = 4 0.293 [0.234, 0.359]
 #> 
 #> All statistics (variances, means, evolvability): as.data.frame(x).
 #> 

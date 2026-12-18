@@ -84,20 +84,20 @@ non-Gaussian trait cannot be compared.
 
 ``` r
 # \donttest{
+# Tiny chains and few draws, so the example runs in seconds; use the
+# defaults for real data.
 set.seed(1)
-ped <- simulate_pedigree(n_gen = 2, n_per_gen = 150, n_sires = 15)
+ped <- simulate_pedigree(n_gen = 2, n_per_gen = 100, n_sires = 10)
 dat <- simulate_rr(ped, n_records = 3, ages = 1:5, VPE = diag(0.1, 2))
 fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
-                     repeated = TRUE, nitt = 3000, burnin = 1000, thin = 2)
-rr_age_models(fit, orders = 0:1, permanent_orders = 0:1)
+                     repeated = TRUE, nitt = 1500, burnin = 500, thin = 5)
+rr_age_models(fit, orders = 0:1, permanent_orders = 0, n_draws = 20)
 #> Random regression models ranked by marginal DIC (mean curve of degree 1)
 #> 
 #>  genetic permanent residual n_par    DIC  pD dDIC
-#>        1         1      one     7 3571.7 7.4  0.0
-#>        1         0      one     5 3574.0 6.1  2.3
-#>        0         1      one     5 3582.8 6.3 11.0
-#>        0         0      one     3 3631.0 4.5 59.3
+#>        1         0      one     5 2401.9 7.0  0.0
+#>        0         0      one     3 2422.6 4.7 20.7
 #> 
-#> Seed: 1076847753
+#> Seed: 1714231503
 # }
 ```
