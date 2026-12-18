@@ -71,6 +71,10 @@ fit_age_baseline <- function(data, trait, pedigree = NULL, id = "animal",
     }
     # One mean per age class, as an ordinary factor covariate.
     class_column <- paste0(age, "_factor")
+    if (class_column %in% names(data)) {
+      stop("`data` already has a column `", class_column, "`; rename it.",
+           call. = FALSE)
+    }
     data[[class_column]] <- age_factor(data[[age]], age_bin)
     fit <- fit_rr_animal(data, trait = trait, pedigree = pedigree, id = id,
                          family = family, offset = offset,
@@ -105,6 +109,10 @@ age_factor <- function(age_values, age_bin = NULL) {
     age_values <- round(age_values / age_bin) * age_bin
   }
   classes <- factor(age_values, levels = sort(unique(age_values)))
+  if (nlevels(classes) < 2) {
+    stop("Every record has the same age, so there is no age effect to fit.",
+         call. = FALSE)
+  }
   sparse <- names(which(table(classes) < 5))
   if (length(sparse)) {
     warning("Fewer than 5 records at age ", paste(sparse, collapse = ", "),

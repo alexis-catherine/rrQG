@@ -33,7 +33,9 @@ print.rr_animal <- function(x, ...) {
         sep = "")
   }
   if (!is.null(x$offset)) {
-    cat("  Offset: log(`", x$offset$column, "`)\n", sep = "")
+    cat("  Offset: log(`", x$offset$column, "`), exposures ",
+        signif(min(x$offset$exposure), 3), " to ",
+        signif(max(x$offset$exposure), 3), "\n", sep = "")
   }
   if (length(x$covariates)) {
     cat("  Covariates: ", paste(x$covariates, collapse = ", "), "\n", sep = "")
@@ -139,14 +141,31 @@ rrQG <- function(fit, prob = 0.95, estimate = c("median", "mode"), ...) {
 
 # Point estimate, HPD interval and effective sample size of each column.
 interval_table <- function(draws, prob, estimate = "median") {
-  draws <- coda::as.mcmc(as.matrix(draws))
-  hpd <- coda::HPDinterval(draws, prob = prob)
-  point <- if (estimate == "median") apply(draws, 2, stats::median) else
-    MCMCglmm::posterior.mode(draws)
-  data.frame(parameter = colnames(draws), estimate = unname(point),
-             lower = unname(hpd[, "lower"]), upper = unname(hpd[, "upper"]),
-             ess = unname(coda::effectiveSize(draws)),
-             stringsAsFactors = FALSE)
+  draws <- as.matrix(draws)
+  # A few draws can be non-finite on the observed scale (QGglmm at extreme
+  # latent values); each summary uses its finite draws only.
+  n_finite <- colSums(is.finite(draws))
+  out <- data.frame(parameter = colnames(draws), estimate = NA_real_,
+                    lower = NA_real_, upper = NA_real_, ess = NA_real_,
+                    stringsAsFactors = FALSE)
+  for (j in which(n_finite >= 2)) {
+    column <- coda::as.mcmc(draws[is.finite(draws[, j]), j])
+    hpd <- coda::HPDinterval(column, prob = prob)
+    out$estimate[j] <- if (estimate == "median") stats::median(column) else
+      MCMCglmm::posterior.mode(column)
+    out$lower[j] <- hpd[1, "lower"]
+    out$upper[j] <- hpd[1, "upper"]
+    # coda's ESS fails on draws with extreme values; report NA there.
+    out$ess[j] <- tryCatch(coda::effectiveSize(column),
+                           error = function(e) NA_real_)
+  }
+  dropped <- n_finite < nrow(draws)
+  if (any(dropped)) {
+    warning(sum(nrow(draws) - n_finite), " non-finite draws left out of ",
+            sum(dropped), " summaries, such as ",
+            colnames(draws)[which(dropped)[1]], ".", call. = FALSE)
+  }
+  out
 }
 
 # Number of individuals with a record of the trait at each summary's age

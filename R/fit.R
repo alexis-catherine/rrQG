@@ -137,6 +137,7 @@ fit_rr_animal <- function(data, trait, pedigree = NULL, relmat = NULL,
 
   check_arguments(data, trait, id, family, offset, covariates, random, by,
                   age, age_order, age_bin, age_breaks, repeated, list(...))
+  check_chain_length(nitt, burnin, thin)
   traits <- order_traits(trait, family)
   if (!is.null(age) && is.null(age_mean_order)) {
     age_mean_order <- max(1, age_order)
@@ -199,6 +200,9 @@ fit_rr_animal <- function(data, trait, pedigree = NULL, relmat = NULL,
     }
     model_data[[by]] <- groups
   }
+
+  check_random_levels(model_data, random)
+  check_groups(model_data, traits, groups, by)
 
   layout <- list(traits = traits$name, by = by, levels = levels(groups),
                  orders = if (is.null(age_info)) {
@@ -367,6 +371,10 @@ read_relationships <- function(pedigree, relmat, prune) {
                 type = rel$type))
   }
   ped <- check_pedigree(pedigree)
+  if (all(is.na(ped$dam) & is.na(ped$sire))) {
+    stop("`pedigree` has no known parents, so nobody is related and ",
+         "heritability cannot be estimated.", call. = FALSE)
+  }
   list(pedigree = ped, ginverse = NULL, ids = ped$animal, type = "pedigree")
 }
 
@@ -414,13 +422,21 @@ usable_records <- function(data, traits, columns, id, known_ids,
 # A trait as MCMCglmm needs it: counts for Poisson, 0/1 for threshold.
 # Missing values stay missing.
 check_trait_values <- function(x, trait, family) {
+  values <- unique(stats::na.omit(x))
+  if (!length(values)) {
+    stop("Trait `", trait, "` has no values.", call. = FALSE)
+  }
   if (family == "threshold") {
     if (is.logical(x)) x <- as.integer(x)
     if (is.factor(x)) x <- as.integer(x) - 1L
     values <- unique(stats::na.omit(x))
-    if (!is.numeric(x) || !all(values %in% c(0, 1)) || length(values) < 2) {
+    if (!is.numeric(x) || !all(values %in% c(0, 1))) {
       stop("Threshold trait `", trait, "` must be binary (0/1, logical, or ",
            "a factor with two levels).", call. = FALSE)
+    }
+    if (length(values) < 2) {
+      stop("Threshold trait `", trait, "` has only one category (all ",
+           values, ").", call. = FALSE)
     }
     return(x)
   }
@@ -431,9 +447,15 @@ check_trait_values <- function(x, trait, family) {
     stop("Poisson trait `", trait, "` must hold counts (non-negative whole ",
          "numbers).", call. = FALSE)
   }
-  if (length(unique(stats::na.omit(x))) < 3) {
-    stop("Trait `", trait, "` needs at least three distinct values.",
-         call. = FALSE)
+  if (length(values) < 2) {
+    stop("Trait `", trait, "` has the same value (", values[1], ") in every ",
+         "record.", call. = FALSE)
+  }
+  # Counts of rare events can be only 0 and 1; a Gaussian trait with two
+  # values is almost always a binary trait.
+  if (family == "gaussian" && length(values) < 3) {
+    stop("Trait `", trait, "` has only two values; for a binary trait use ",
+         "`family = \"threshold\"`.", call. = FALSE)
   }
   x
 }
@@ -442,6 +464,17 @@ check_exposure <- function(x, offset) {
   if (!is.numeric(x) || any(!is.finite(x)) || any(x <= 0)) {
     stop("`offset` takes exposures (such as observation time), not their ",
          "logs, so `", offset, "` must be positive.", call. = FALSE)
+  }
+  if (length(unique(x)) == 1) {
+    stop("`", offset, "` is the same for every record, so it would only ",
+         "shift the intercept; leave out `offset`.", call. = FALSE)
+  }
+  # Logged exposures are small and fractional, with some below 1. Real
+  # exposures can look like that too, so this is a warning only.
+  if (max(x) < 5 && min(x) < 1 && any(x != round(x))) {
+    warning("Every value of `", offset, "` is below 5 (range ",
+            signif(min(x), 3), " to ", signif(max(x), 3), "). If these are ",
+            "already logs, pass the exposures themselves.", call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -534,4 +567,57 @@ use_user_prior <- function(user_prior, built) {
   out <- list(G = user_prior$G, R = user_prior$R)
   if (!is.null(built$B)) out$B <- built$B
   out
+}
+
+# MCMCglmm keeps floor((nitt - burnin) / thin) draws; the summaries need at
+# least two.
+check_chain_length <- function(nitt, burnin, thin) {
+  kept <- floor((nitt - burnin) / thin)
+  if (kept < 2) {
+    stop("The chain keeps ", max(kept, 0), " draws (nitt = ", nitt,
+         ", burnin = ", burnin, ", thin = ", thin, "); raise `nitt` or ",
+         "lower `thin`.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# An extra random effect needs several levels, and its variance can only be
+# told apart from the residual when some levels have several records.
+check_random_levels <- function(model_data, random) {
+  for (v in random) {
+    counts <- table(model_data[[v]])
+    if (length(counts) < 2) {
+      stop("Random effect `", v, "` has only one level.", call. = FALSE)
+    }
+    if (all(counts == 1)) {
+      warning("Random effect `", v, "` has one record per level, so its ",
+              "variance cannot be told apart from the residual.",
+              call. = FALSE)
+    }
+  }
+  invisible(TRUE)
+}
+
+# Groups (`by`) with few records, or with no variation in a trait, give
+# estimates that mostly reflect the prior.
+check_groups <- function(model_data, traits, groups, by) {
+  if (is.null(groups)) return(invisible(TRUE))
+  for (level in levels(groups)) {
+    in_group <- groups == level
+    if (sum(in_group) < 20) {
+      warning("`", by, "` = ", level, " has ", sum(in_group),
+              " records; its estimates will mostly reflect the prior.",
+              call. = FALSE)
+      next
+    }
+    for (i in seq_len(nrow(traits))) {
+      values <- unique(stats::na.omit(model_data[[traits$name[i]]][in_group]))
+      if (length(values) == 1) {
+        warning("Trait `", traits$name[i], "` is ", values, " in every ",
+                "record with `", by, "` = ", level, "; its estimates there ",
+                "will mostly reflect the prior.", call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
 }

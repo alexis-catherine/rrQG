@@ -191,15 +191,17 @@ print.rr_model_comparison <- function(x, digits = 1, ...) {
 }
 
 # Marginal DICs are only comparable when every model saw the same records
-# of the same traits.
+# of the same traits. Records are matched by individual and trait values,
+# in any order.
 check_same_records <- function(fits, labels) {
-  first <- fits[[1]]
+  record_keys <- function(fit) {
+    values <- fit$model_data[sort(fit$traits)]
+    sort(do.call(paste, c(list(fit$model_data$animal), values, sep = "|")))
+  }
+  first <- record_keys(fits[[1]])
   for (i in seq_along(fits)[-1]) {
-    fit <- fits[[i]]
-    same <- identical(sort(fit$traits), sort(first$traits)) &&
-      fit$n_records == first$n_records &&
-      isTRUE(all.equal(sort(unlist(fit$model_data[fit$traits])),
-                       sort(unlist(first$model_data[first$traits]))))
+    same <- identical(sort(fits[[i]]$traits), sort(fits[[1]]$traits)) &&
+      identical(record_keys(fits[[i]]), first)
     if (!same) {
       stop("`", labels[i], "` was not fitted to the same records as `",
            labels[1], "`; DICs are only comparable on the same data.",
