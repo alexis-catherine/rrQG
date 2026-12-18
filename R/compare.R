@@ -41,12 +41,14 @@
 #' @export
 #' @examples
 #' \donttest{
+#' # Tiny chains and few draws, so the example runs in seconds; use the
+#' # defaults for real data.
 #' set.seed(1)
-#' ped <- simulate_pedigree(n_gen = 2, n_per_gen = 150, n_sires = 15)
+#' ped <- simulate_pedigree(n_gen = 2, n_per_gen = 100, n_sires = 10)
 #' dat <- simulate_rr(ped, n_records = 3, ages = 1:5, VPE = diag(0.1, 2))
 #' fit <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
-#'                      repeated = TRUE, nitt = 3000, burnin = 1000, thin = 2)
-#' rr_age_models(fit, orders = 0:1, permanent_orders = 0:1)
+#'                      repeated = TRUE, nitt = 1500, burnin = 500, thin = 5)
+#' rr_age_models(fit, orders = 0:1, permanent_orders = 0, n_draws = 20)
 #' }
 rr_age_models <- function(fit, orders = 0:2, permanent_orders = orders,
                           residual = TRUE, age_breaks = fit$age$breaks,
@@ -140,14 +142,15 @@ print.rr_age_models <- function(x, digits = 1, ...) {
 #' @export
 #' @examples
 #' \donttest{
+#' # Tiny chains and few draws, so the example runs in seconds.
 #' set.seed(1)
-#' ped <- simulate_pedigree(n_gen = 2, n_per_gen = 150, n_sires = 15)
+#' ped <- simulate_pedigree(n_gen = 2, n_per_gen = 100, n_sires = 10)
 #' dat <- simulate_rr(ped, n_records = 3, ages = 1:5, VPE = 0.2)
 #' base <- fit_age_baseline(dat, trait = "y", pedigree = ped, age = "age",
-#'                          nitt = 3000, burnin = 1000, thin = 2)
+#'                          nitt = 1500, burnin = 500, thin = 5)
 #' rr <- fit_rr_animal(dat, trait = "y", pedigree = ped, age = "age",
-#'                     repeated = TRUE, nitt = 3000, burnin = 1000, thin = 2)
-#' rr_compare_models(baseline = base, random_regression = rr)
+#'                     repeated = TRUE, nitt = 1500, burnin = 500, thin = 5)
+#' rr_compare_models(baseline = base, random_regression = rr, n_draws = 20)
 #' }
 rr_compare_models <- function(..., n_draws = 100) {
   fits <- list(...)

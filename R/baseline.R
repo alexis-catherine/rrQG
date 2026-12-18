@@ -45,7 +45,7 @@
 #'                    family = "poisson", exposure = c(1, 10))
 #' base <- fit_age_baseline(dat, trait = "y", pedigree = ped, age = "age",
 #'                          family = "poisson", offset = "exposure",
-#'                          nitt = 2000, burnin = 500, thin = 5)
+#'                          nitt = 1500, burnin = 500, thin = 5)
 #' base
 #' rrQG(base)
 fit_age_baseline <- function(data, trait, pedigree = NULL, id = "animal",
