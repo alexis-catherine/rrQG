@@ -24,7 +24,7 @@
 - [From an MCMCglmm
   script](https://alexisgarretson.com/rrQG/articles/from-mcmcglmm.md):
 
-### Doing it well
+### Things to think about
 
 - [Priors and
   convergence](https://alexisgarretson.com/rrQG/articles/priors-convergence.md):
